@@ -1,0 +1,13 @@
+# LaTeX build artifacts (keep figures/*.pdf and img/*.pdf)
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.out
+*.synctex.gz
+*.toc
+/main.pdf

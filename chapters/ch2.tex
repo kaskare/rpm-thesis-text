@@ -1,0 +1,117 @@
+\chapter{Background and related work}\label{ch:2}
+
+This chapter gives the background that the rest of the thesis relies on. It describes the puzzles (Section~\ref{sec:2.1}), the two kinds of networks we use (Sections~\ref{sec:2.2} and \ref{sec:2.3}), and what is known about symmetry in learning (Section~\ref{sec:2.4}). It then reviews earlier solvers (Section~\ref{sec:2.5}) and says where our work differs (Section~\ref{sec:2.6}).
+
+\section{Raven's Progressive Matrices and synthetic benchmarks}\label{sec:2.1}
+
+\textbf{The original test.} A Raven's Progressive Matrix shows eight panels in three rows and three columns, with the bottom right place empty. The figures follow hidden rules along the rows, and the test-taker picks the missing panel from eight candidates~\cite{raven1938progressive,carpenter1990what}. We call the eight visible panels the \emph{context}. Rows 1 and 2 are the \emph{complete rows}, and row 3, with the gap, is the \emph{question row}.
+
+\textbf{RAVEN.} \citet{zhang2019raven} wrote a program that generates such puzzles. It has seven spatial \emph{layouts}:
+
+\begin{itemize}
+\item a single figure in the centre (\texttt{center\_single});
+\item a $2 \times 2$ grid (\texttt{distribute\_four}) and a $3 \times 3$ grid (\texttt{distribute\_nine}), whose places can be filled or empty;
+\item two figures side by side (\texttt{left-right}), two figures one above the other (\texttt{up-down}), and a figure inside another (\texttt{in-out});
+\item a $2 \times 2$ grid inside an outer figure (\texttt{in-out grid}).
+\end{itemize}
+
+The last four layouts consist of two \emph{components}, for example the left figure and the right figure, and each component follows its own rules. Every object has a \emph{type} (one of 5 shapes), a \emph{size} (6 values) and a \emph{colour} (10 shades of grey). In the grids, the \emph{number} of objects and their \emph{positions} vary as well. Along the rows, each attribute follows one of four rules:
+
+\begin{center}\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+Rule & Condition on a row $(a, b, c)$ \\
+\midrule
+Constant & $a = b = c$ \\
+Progression & The value grows or falls by the same step, $\pm 1$ or $\pm 2$, from panel to panel \\
+Arithmetic & $c = a + b$ or $c = a - b$ (for positions, the union or the difference of the occupied places) \\
+Distribute Three & Every row contains the same three values, in a different order \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Objects are also rotated at random. The rotation follows no rule and only serves as a distraction.
+
+\textbf{I-RAVEN.} RAVEN has a flaw. Each of its seven wrong candidates is made by changing one attribute of the right answer, so the right answer can be found by a vote among the candidates, without looking at the matrix. \citet{hu2021stratified} discovered this and published I-RAVEN (``Impartial RAVEN''), which changes the attributes in a balanced way so that the candidates alone give nothing away. We confirmed both facts with a classifier that sees only the candidates: it scores 90–100\% on RAVEN and 12.5\%, pure chance, on I-RAVEN. We use the standard version of I-RAVEN, with 10,000 puzzles for each of the seven layouts. Figure~\ref{fig:iraven_puzzle} shows an example.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/iraven_puzzle}
+\caption[{An I-RAVEN puzzle with the $2 \times 2$ grid layout (training puzzle 67)}]{An I-RAVEN puzzle with the $2 \times 2$ grid layout (training puzzle 67). The number of objects, their positions and their colour stay constant along each row. The type follows Progression, and the size follows Arithmetic. The right answer is candidate 2.}\label{fig:iraven_puzzle}
+\end{figure}
+
+\textbf{I-RAVEN-X.} The values in I-RAVEN are few and small, so a model can learn Arithmetic by heart. \citet{hersche2024towards} therefore built I-RAVEN-X, which keeps only the layout with a single object and extends it in two directions. The rows can be longer, usually ten panels, and the attributes can take many more values, up to 1,000. In a row of ten, Arithmetic means a sum of nine numbers. The table of all such sums is far too large to memorise. I-RAVEN-X has no images. Its puzzles are lists of numbers, one triple of type, size and colour for each panel, as in Figure~\ref{fig:iravenx_puzzle}. We use rows of three with values 0–10, and rows of ten with values 0–50, 0–100 and 0–1,000. We write these as $3 \times 3$ and $3 \times 10$, since every puzzle has three rows.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/iravenx_puzzle}
+\caption[{An I-RAVEN-X puzzle with ten panels per row and values from 0 to 50 (training puzzle 3)}]{An I-RAVEN-X puzzle with ten panels per row and values from 0 to 50 (training puzzle 3). Each panel is a triple of type, size and colour. The type follows Distribute, the size Arithmetic, and the colour Progression. The right answer is candidate 4.}\label{fig:iravenx_puzzle}
+\end{figure}
+
+One detail of the generator will matter in Section~\ref{sec:6.5}. For rows of ten it makes the three rows of a Distribute puzzle by shifting the same list of values by a fixed number of places from one row to the next. A model can exploit this regularity, although it is not part of the rule.
+
+\textbf{Human test and generated test are different tasks.} People solve a few dozen hand-made items of rising difficulty, without training. A network trains on thousands of puzzles from the same program, with fixed attributes and with rules that run only along the rows. The direction matters. If we turn the matrix of an I-RAVEN puzzle so that its rows become columns, a valid rule along the rows remains in all cases of Distribute Three and in 58\% of Constant, but in only 3\% of Progression and 1\% of Arithmetic. \citet{barrett2018measuring} stress that learning such puzzles from examples is a different problem from measuring human intelligence. We draw no conclusions about human reasoning, and Chapter~\ref{ch:8} discusses which of our assumptions fit only this generator.
+
+\section{Graph neural networks}\label{sec:2.2}
+
+A graph neural network (GNN) keeps a vector of numbers, its state, for every node of a graph. In each layer every node collects messages from its neighbours, adds or averages them, and updates its own state with a learned function~\cite{zhou2020graph}. All nodes use the same learned functions. Two useful properties follow. The network can process graphs of any size, so one model handles puzzles with one object or with nine. And the numbering of the nodes does not matter: if we number them differently, the results are renumbered in the same way and are otherwise unchanged. \citet{battaglia2018relational} describe this as the assumption that entities and their relations matter, and that the order in which they are listed does not.
+
+Everything else is up to the designer. What is a node: a whole object, or one attribute of an object? Which nodes are connected? And what does each node know about itself? The last question is important for this thesis. If a node is told ``I am in row 1'' or ``I am a size'', the network can treat rows or attributes differently, although all nodes still share their weights. If it is told only relative facts, such as ``this node is in my row'', the network cannot make the difference. Two of our baselines differ in exactly this point (Section~\ref{sec:4.6}).
+
+Standard GNNs pass messages between pairs of nodes. A relation between three things, such as $u + w = v$, needs an extra node or a more general kind of graph.
+
+\section{Lifted relational neural networks}\label{sec:2.3}
+
+Lifted relational neural networks (LRNNs; \cite{sourek2018lifted,sourek2021beyond}) describe a network by logical rules with weights. Here is a single rule:
+
+\begin{Verbatim}[fontsize=\small,breaklines]
+h(X) :- w1 : h(Y), w2 : edge(Y, X)
+\end{Verbatim}
+
+It says that the state \texttt{h} of a thing \texttt{X} is computed from the states of all things \texttt{Y} that have an edge to \texttt{X}, with learnable weights \texttt{w1} and \texttt{w2}. Capital letters are \emph{variables} and can stand for anything. Names in lower case, such as a particular panel \texttt{p1}, are \emph{constants}. A list of rules is called a \emph{template}. The data for one example, a \emph{sample}, is a list of \emph{facts} about constants, such as ``object \texttt{o1} lies in panel \texttt{p1}``.
+
+\textbf{From rules to a network.} The framework takes the facts of one sample and finds every way to replace the variables of a rule by constants so that the rule applies. This step is called \emph{grounding}. Every such replacement becomes a small piece of a computation graph, and the pieces are joined wherever they speak about the same thing. If several replacements lead to the same result, their contributions are averaged or summed. The outcome is an ordinary neural network that can be trained by gradient descent~\cite[Section 3.2]{sourek2021beyond}. Different puzzles give networks of different shape, but all of them use the weights of the same template. Figure~\ref{fig:grounding} shows one template and the two networks it gives for two puzzles.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/grounding}
+\caption[{One template grounded on two puzzles}]{One template grounded on two puzzles. The figure shows the size attribute in row 1 with a single layer. The two graphs have different numbers of nodes and edges, but every edge uses one of the matrices of the template: $V$ from an object's attribute to its panel, $W_1, W_2, W_3$ from the panels to the row, and $U_{ab}$ between objects at the same position in columns $a$ and $b$.}\label{fig:grounding}
+\end{figure}
+
+\textbf{What templates add to GNNs.} The rule above is one layer of a standard GNN~\cite{sourek2021beyond}. Templates go further in three ways that we use. A fact can relate any number of things, so \texttt{plus(U, W, V)} for $u + w = v$ needs no special construction. Rules without weights can derive new facts before learning starts. And rules can refer to themselves, so that a computation runs along a chain of any length. Some operations of modern networks, such as attention with a softmax, are on the other hand less convenient to write~\cite{sourek2021beyond}.
+
+\textbf{PyNeuraLogic.} We use PyNeuraLogic, the Python interface to the Java framework NeuraLogic. It grounds every training puzzle once and keeps all the resulting networks in memory, on ordinary processors and not on graphics cards. Memory is therefore the main cost (Section~\ref{sec:5.8}).
+
+\section{Symmetry as inductive bias}\label{sec:2.4}
+
+\textbf{Learning needs assumptions.} Without any assumption about the solution, no method can say anything about cases it has not seen~\cite{mitchell1980need}. Averaged over all conceivable tasks, every method is equally good on unseen cases~\cite{wolpert1996lack}. A learner does well only when its assumptions fit the task. The disagreement described in Section~\ref{sec:1.1}, between general methods~\cite{sutton2019bitter} and explicit structure~\cite{lake2017building,marcus2018deep}, is about how many assumptions one should make.
+
+\textbf{Invariance and equivariance.} A symmetry is a transformation $g$ of the input for which we know what happens to the answer. A model $f$ is \emph{invariant} to $g$ if the output does not change, $f(g \cdot x) = f(x)$. An example is the exchange of the two complete rows, which leaves the missing panel as it is. The model is \emph{equivariant} if the output changes in the corresponding way, $f(g \cdot x) = g \cdot f(x)$. If all values grow by ten, for instance, the predicted value grows by ten as well. We say that a symmetry is \emph{built in} if this holds for every setting of the weights, and \emph{learned} if a model comes close to it only through training.
+
+Many successful networks can be described by their built-in symmetries~\cite{bronstein2021geometric}. Convolutions respect shifts of an image, group convolutions respect further transformations~\cite{cohen2016group}, and Deep Sets~\cite{zaheer2017deep} and GNNs respect changes of order. In all these cases the symmetry comes from \emph{sharing weights}. For exchanges of a finite number of things, a layer is equivariant exactly when its weights are shared in the matching pattern~\cite{ravanbakhsh2017equivariance}, and convolution is the only linear operation that respects a compact group~\cite{kondor2018generalization}. Chapter~\ref{ch:3} states the counterpart for templates: variables share weights, and the names and facts that remain decide which symmetries survive.
+
+\textbf{What a fitting symmetry gives.} A symmetry that the task really has rules out wrong solutions and no right ones. Several results measure the gain. \citet{sokolic2017generalization} show that under suitable conditions a classifier that is invariant to $T$ transformations can have an error bound smaller by a factor of up to $\sqrt{T}$, as if it had seen up to $T$ times as many examples. \citet{elesedy2021provably} prove that an equivariant predictor has a strictly smaller risk, and compute the difference for linear regression. For kernel methods, \citet{bietti2021sample} and \citet{tahmasebi2023exact} show that a finite group $G$ acts like a training set that is $|G|$ times larger, in the limit of much data. These results are bounds or limits for continuous functions. Our setting is simpler, a finite table of small numbers, so in Chapter~\ref{ch:3} we can count the gain exactly for a given number of examples.
+
+\textbf{What a wrong symmetry costs.} \citet{wang2023general}, building on \citet{wang2023surprising}, distinguish three cases for an input $x$ that occurs in the data. The equivariance is \emph{correct} if the transformed input also occurs and its right answer is the transformed answer. It is \emph{incorrect} if the transformed input occurs but has another answer. It is \emph{extrinsic} if the transformed input never occurs. For the incorrect case they prove a lower bound on the error of any invariant classifier~\cite[Theorem 4.3]{wang2023general}. Among the inputs that the symmetry treats as one, the classifier can give only one answer, so it fails on all inputs whose answer is not the most frequent one. We apply this result to rules on numbers. Extrinsic equivariance contradicts no data. It may help~\cite{wang2023surprising} or harm~\cite[Section 5]{wang2023general}. There is also work on symmetries that hold only approximately: \citet{petrache2023approximation} analyse the trade-off, and others replace the strict constraint by a preference~\cite{finzi2021residual,wang2022approximately}.
+
+\textbf{Knowledge beyond symmetry.} \citet{xu2020what} and \citet{xu2021how} show that networks learn an algorithm from fewer examples, and extend it further, when their parts match the steps of that algorithm. We see the same effect when we supply a model with addition facts (Chapter~\ref{ch:7}). Finally, our analysis of value shifts has a counterpart in the theory of measurement~\cite{stevens1946theory}. On an \emph{interval scale}, such as temperature in degrees Celsius, the zero is a convention. Differences between two temperatures are meaningful, but their sum is not. A combination $c = pa + qb$ is independent of the choice of zero exactly when $p + q = 1$~\cite{baez2009torsors}, \cite[Lemma 2.2.1]{gallier2011geometric}. This holds for the midpoint of two numbers ($p = q = \tfrac{1}{2}$) and not for their sum ($p = q = 1$).
+
+\section{Neural and neuro-symbolic RPM solvers}\label{sec:2.5}
+
+\textbf{From images to a choice.} The first neural solvers take all sixteen panels and output one of the eight candidates. WReN~\cite{barrett2018measuring} compares pairs of panels. \citet{zhuo2020solving}, the reference named in the assignment of this thesis, stack all panels into one image with sixteen channels and classify it with a ResNet. With pre-training this reaches 86.3\% on the original RAVEN, where the flaw in the candidates probably helps, and it loses 17–19 points on layouts it has not seen. Their variant without labels reaches 28.5\%. Later networks contain more knowledge about the task. CoPINet contrasts the candidates~\cite{zhang2019learning}, SRAN works through rows and panels in stages~\cite{hu2021stratified}, and SCL shares modules between objects, attributes and relations~\cite{wu2020scattering}. Their authors report 95–98\% on I-RAVEN~\cite{malkinski2025deep}. When \citet{malkinski2025airaven} retrained thirteen such networks under equal conditions, most scored much lower: 90.9\% for DRNet (reported 97.6\%), 88.8\% for PredRNet (reported 96.5\%), 83.4\% for SCL (reported 95.0\%) and 59.0\% for STSN (reported 95.7\%).
+
+\textbf{Objects first, then relations.} A second group of solvers finds the objects first and reasons about them afterwards, as the assignment of this thesis asks. Rel-Base attends to patches of objects~\cite{spratley2020closer}, MXGNet connects objects across panels in a graph~\cite{wang2020abstract}, and Slot-Transformer combines object slots with a Transformer~\cite{mondal2023learning}. Our facet model belongs to this group but differs in two ways. Its nodes are single attributes of objects and not whole objects, and it generates the missing panel without looking at the candidates.
+
+\textbf{Neural perception with symbolic rules.} PrAE~\cite{zhang2021abstract} reads the attributes with a network, chooses among rules that are programmed by hand, applies them, and picks the nearest candidate. It also generates its answer, but it is trained on the choice among the candidates and with rule labels. ALANS~\cite{zhang2022learning} learns the operators in place of the fixed rules. A related line encodes attributes as very long vectors on which rules become algebraic operations. NVSA~\cite{hersche2023neuro} uses programmed rules and reaches 88.1\% on I-RAVEN from images. Learn-VRF~\cite{hersche2024probabilistic} learns combinations of such operations and also reports a strong simple baseline, one small network per attribute, with 87.1\%. We rebuild that baseline in Section~\ref{sec:5.1}. ARLC~\cite{camposampiero2024towards} trains only on the $2 \times 2$ grid and reaches 92.4–92.6\% over all seven layouts, from true attribute values. These vector operations contain addition from the start. In this respect the methods resemble our models with addition facts, and not our models that have to find addition by themselves.
+
+\textbf{Language models and arithmetic.} Large language models can solve the puzzles when the attributes are given as text, but Arithmetic with large numbers is hard for them. \citet{hersche2024towards} report 93.2\% for GPT-4 on the simplest I-RAVEN layout and 76.6–82.2\% on ten-column I-RAVEN-X. On Arithmetic alone, with values up to 50, it falls to 30.4\%, where the learned version of ARLC has 81.6\%. \citet{camposampiero2025iravenx} report 84.0\% and 82.8\% for DeepSeek R1 with values up to 100 and 1,000. The difficulty is a general one. Networks without a built-in operation for addition do not extend it beyond the numbers they were trained on~\cite{trask2018neural}. Small Transformers learn addition modulo a number only after very long training with strong regularisation~\cite{power2022grokking,nanda2023progress}. And learners that treat numbers as mere symbols must see a fixed share of the whole addition table before they generalise~\cite{mohamadi2024why}. We meet this last situation in Chapter~\ref{ch:7}.
+
+\section{Positioning of this work}\label{sec:2.6}
+
+Our work differs from earlier work on these puzzles in three ways.
+
+\begin{enumerate}
+\item \textbf{We price assumptions instead of maximising a score.} We change one symmetry or one set of facts at a time, measure the effect at several sizes of the training set, and compare it with a count made before training.
+\item \textbf{We state all symmetries in the same way.} We do not design a special layer for each transformation. In a template, every symmetry follows from what the rules leave unnamed and from the facts that are supplied. One theorem covers all cases, and each can be checked on random weights.
+\item \textbf{Our models never choose among candidates.} They are trained to describe the missing panel from the context alone. The candidates are used only to score the finished prediction, and the models never see rule labels.
+\end{enumerate}

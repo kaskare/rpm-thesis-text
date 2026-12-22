@@ -1,0 +1,103 @@
+% Diploma thesis formatted in the ctuThesis2 template for CTU in Prague, Faculty of Electrical Engineering.
+% On Overleaf: upload thesis_latex_overleaf.zip (New Project -> Upload Project) and press Recompile
+% (compiler: pdfLaTeX; bibliography: BibTeX, handled automatically by Overleaf's latexmk).
+% Locally: latexmk -pdf main   (or: pdflatex main && bibtex main && pdflatex main && pdflatex main)
+%
+% Chapters are generated from docs/thesis/*.md by thesis_latex/md2tex.py.
+% Marked TODO: fields only you can fill in. Marked CHECK: review before final submission.
+
+\documentclass[a4paper,twoside,12pt,english]{ctuThesis2}
+
+\author{TODO: Your Name}
+\supervisor{Ing.~Gustav Šír, Ph.D.}{Department of Computer Science, FEE CTU in Prague} % CHECK academic titles
+
+% Uncomment if you have a formal consultant:
+% \consultant{Consultant Name}{Consultant Affiliation}
+
+\title{What a Symmetry Is Worth}
+\subtitle{Pricing Inductive Bias in Relational Models of Raven's Matrices}
+\titleCZ{Jakou cenu má symetrie: Oceňování induktivního biasu v~relačních modelech Ravenových matic} % CHECK
+
+\university{Czech Technical University in Prague}
+\faculty{Faculty of Electrical Engineering}
+\department{Department of Computer Science} % CHECK
+
+\city{Prague}
+\year{2027} % TODO: verify submission year
+
+% TODO: fill in your official study programme / specialisation from KOS (e.g., Open Informatics)
+\major{TODO: Your Study Programme}
+
+\type{\DP}
+
+% TODO: replace specimen1.pdf and specimen2.pdf in img/ with the front and back pages of your KOS assignment PDF
+\scanOfAssignment{specimen1.pdf}{specimen2.pdf}
+
+\keywords{Raven's Progressive Matrices, inductive bias, symmetry, equivariance, lifted relational neural networks, graph neural networks, neuro-symbolic learning, sample efficiency}
+\keywordsCZ{Ravenovy progresivní matice, induktivní bias, symetrie, ekvivariance, liftované relační neuronové sítě, grafové neuronové sítě, neurosymbolické učení, efektivita vzhledem k~datům} % CHECK
+
+\abstract{\input{abstract-english}}
+\abstractCZ{\input{abstract-czech}}
+
+% CHECK against current CTU FEE dean's guidelines (including whether an AI-tool disclosure sentence is required).
+% Standard Czech wording if preferred:
+%   Prohlašuji, že jsem předloženou práci vypracoval(a) samostatně a že jsem uvedl(a) veškeré použité informační
+%   zdroje v souladu s Metodickým pokynem o dodržování etických principů při přípravě vysokoškolských závěrečných prací.
+\proclamation{%
+I declare that the presented work was developed independently and that I have listed all sources of information used within it in accordance with the methodical instructions for observing the ethical principles in the preparation of university theses.%
+}
+
+\acknowledgement{%
+TODO: Your acknowledgements.%
+}
+
+% Page header and footer layout
+\pagestyle{fancy}
+\fancyfoot{}
+\fancyhead[RO,LE]{\thepage}
+\fancyhead[RE]{\nouppercase{\leftmark}}
+\fancyhead[LO]{\nouppercase{\rightmark}}
+
+\begin{document}
+
+\frontmatter
+
+\maketitle
+
+\includeAssignment
+
+\makeProclamation
+
+\makeAcknowledgement
+
+\makeAbstract
+
+\makeTOC
+
+\include{addons/acronyms}
+
+\listoffigures
+
+\mainmatter
+
+\stdindent
+\stdskip
+
+\include{chapters/ch1}
+\include{chapters/ch2}
+\include{chapters/ch3}
+\include{chapters/ch4}
+\include{chapters/ch5}
+\include{chapters/ch6}
+\include{chapters/ch7}
+\include{chapters/ch8}
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\newpage
+\appendix
+
+\include{chapters/appendices}
+
+\end{document}
