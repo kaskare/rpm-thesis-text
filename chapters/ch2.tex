@@ -131,7 +131,27 @@ Many successful architectures are characterised by their built-in symmetries~\ci
 
 \textbf{Neuro-symbolic solvers.} PrAE~\cite{zhang2021abstract} infers attribute distributions with a neural network, selects among hand-written rules, executes them, and chooses the nearest candidate. Like our models it generates its answer, but it is trained on the choice among candidates and with auxiliary rule labels. ALANS~\cite{zhang2022learning} replaces the fixed rules by learned operators. A related line of work encodes attributes in a vector-symbolic architecture (VSA), in which rules become algebraic operations on high-dimensional vectors. NVSA~\cite{hersche2023neuro} uses programmed rules and reaches 88.1\% on I-RAVEN from images. Learn-VRF~\cite{hersche2024probabilistic} learns combinations of such operations and also reports a strong baseline, one MLP per attribute, with 87.1\%, which we rebuild in Section~\ref{sec:5.1}. ARLC~\cite{camposampiero2024towards} trains only on the $2 \times 2$ grid and reaches 92.4–92.6\% across all seven layouts from ground-truth attributes. Since VSA operations include addition natively, these methods are comparable to our models with addition facts, not to those that have to learn addition from data.
 
-\textbf{Language models and arithmetic.} Given the attributes as text, large language models solve most rules but struggle with Arithmetic on large values. \citet{hersche2024towards} report 93.2\% for GPT-4 on the single-object layout of I-RAVEN and 76.6–82.2\% on ten-column I-RAVEN-X. On Arithmetic with values up to 50, its accuracy falls to 30.4\%, compared with 81.6\% for the learned version of ARLC. \citet{camposampiero2025iravenx} report 84.0\% and 82.8\% for DeepSeek R1 with values up to 100 and 1,000. The difficulty is not specific to language models. Networks without a built-in arithmetic operation fail to extrapolate addition beyond their training range~\cite{trask2018neural}. Small Transformers learn modular addition only after extended training with strong weight decay, a phenomenon known as grokking~\cite{power2022grokking,nanda2023progress}. And learners that are equivariant to permutations of the symbols have to observe a constant fraction of the addition table before they generalise~\cite{mohamadi2024why}, a regime that reappears in Chapter~\ref{ch:7}.
+\textbf{Language models on Raven's matrices.} Two studies by researchers of IBM Research and ETH Zurich test language models on I-RAVEN and I-RAVEN-X~\cite{hersche2024towards,camposampiero2025iravenx}. The puzzles are given as text that lists the attributes, so that perception plays no role and only the reasoning is measured. The table shows the share of solved puzzles and, in parentheses, the accuracy on attributes that follow Arithmetic, both in percent:
+
+\begin{center}\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}YYYY@{}}
+\toprule
+Model & I-RAVEN, single object & I-RAVEN-X, values up to 100 & I-RAVEN-X, values up to 1,000 \\
+\midrule
+Llama-3 70B & 85.0 (45.0) & 73.0 (2.6) & 74.2 (0.4) \\
+GPT-4 & 93.2 (73.6) & 79.6 (25.1) & 76.6 (8.4) \\
+OpenAI o3-mini (high) & 92.6 (86.1) & 82.4 (63.5) & 80.6 (60.1) \\
+DeepSeek R1 & 80.6 (74.8) & 84.0 (67.7) & 82.8 (65.8) \\
+ARLC, learned (not a language model) & 98.4 (99.9) & 95.0 (78.8) & 90.6 (61.6) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The authors identify Arithmetic as the main weakness of the language models. GPT-4 falls from 73.6\% to 8.4\% on this rule when rows and values become larger. The reasoning models o3-mini and R1 lose much less, but they are sensitive to uncertain inputs. When irrelevant attributes are added and the values are given as distributions, the accuracy of o3-mini drops from 81.0\% to 17.0\%, close to the 12.5\% reached by guessing~\cite{camposampiero2025iravenx}.
+
+From images, the results are considerably worse. In a bachelor's thesis at our faculty, \citet{tehlar2025solving} compares specialised solvers with GPT-4o. On variants of I-RAVEN created for that thesis, with additional values and up to four components, NVSA solves 86–88\% and SRAN 61–62\% of the puzzles. GPT-4o was tested on small sets of 10 to 50 generated puzzles. It solves about 15\%, where guessing yields 12.5\%, and versions fine-tuned on 50 to 90 puzzles reach between 10\% and 28\%. The puzzles and models differ from those in the table, so the numbers cannot be compared directly. They nevertheless suggest that reading the image is an obstacle of its own, and our system therefore uses a separate recognizer (Section~\ref{sec:4.3}). All language models in this section were released between 2023 and early 2025, and newer ones may perform better.
+
+\textbf{Learning arithmetic.} The difficulty with Arithmetic is not specific to language models. Networks without a built-in arithmetic operation fail to extrapolate addition beyond their training range~\cite{trask2018neural}. Small Transformers learn modular addition only after extended training with strong weight decay, a phenomenon known as grokking~\cite{power2022grokking,nanda2023progress}. And learners that are equivariant to permutations of the symbols have to observe a constant fraction of the addition table before they generalise~\cite{mohamadi2024why}, a regime that reappears in Chapter~\ref{ch:7}.
 
 \section{What is different here}\label{sec:2.6}
 
