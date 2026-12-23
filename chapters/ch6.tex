@@ -206,7 +206,7 @@ High accuracy on generated puzzles therefore does not show that a model has lear
 
 In the previous sections, exact symmetry protected a model outside its training distribution. It can also improve accuracy in distribution and with the full training set.
 
-In rows of ten, Arithmetic means that either the last value is the sum of the nine others, or the first value is the sum of all that follow. In both cases the eight middle values are summands, and their order is irrelevant. The answer to a Distribute puzzle does not depend on the order either. The training data do not exhibit this symmetry clearly, because the generator samples the operands sequentially, with a different distribution at each position.
+In rows of ten, Arithmetic means that either the last value is the sum of the nine others, or the first value is the sum of all that follow. In both cases the eight middle values are summands, and their order is irrelevant. The answer to a Distribute puzzle does not depend on the order either. The training data do not exhibit this symmetry clearly, because the values are distributed differently in every column: the share of zeros falls from 79\% for the first operand to about 55\% for the later ones, and the last operand is never zero.
 
 \emph{Column roles} build it in. Instead of ten named columns, the model distinguishes only three roles, first, middle and last, and is therefore invariant to permutations of the middle columns. We predicted that exact accuracy on Arithmetic would increase and that Progression would not suffer, because the first value, the last value and the mean of the middle values suffice to identify a constant step.
 
@@ -247,7 +247,7 @@ Columns 1 and 2 identified & 99.6 / \textbf{100.0} / 96.3 / 89.9 & 99.6 / 99.5 /
 
 This was confirmed. With 6,000 puzzles, the model still reaches 98.6\% matched accuracy and solves every Progression. With 600 puzzles, its accuracy on Arithmetic is 13.8 points lower, and the loss is due entirely to subtraction, which drops from 80.8\% to 47.3\%. On addition, for which the symmetry is valid, accuracy even increases slightly (from 70.2\% to 73.5\%), as it does on Distribute.
 
-\textbf{A symmetry that contradicts the labels.} The second model assigns the same input code to the values $v$ and $10 - v$, as if the value axis were folded in the middle. A puzzle and its reflection then have identical inputs but different answers. Since both occur equally often, the model can be correct on only about half of them. For Constant, Progression and Distribute, we computed ceilings of \textbf{54.4\%, 56.0\% and 55.0\%}; Arithmetic has no such ceiling. Since type never follows Arithmetic, its ceiling is about 55\%. For size and colour, where a quarter of the rows follow Arithmetic, it is about 66\%.
+\textbf{A symmetry that contradicts the labels.} The second model assigns the same input code to the values $v$ and $10 - v$, as if the value axis were folded in the middle. A puzzle and its reflection then have identical inputs but different answers. If both occur equally often, the model can be correct on only half of them. Arithmetic is affected as well, although the reflection of a sum is not a sum: the rows $0 + 3 = 3$ and $0 + 7 = 7$ have the same folded inputs. The ceilings lie above one half, because the value 5 is its own reflection and because some reflections never occur. The value 10, for example, is generated only under Distribute. An exact enumeration yields ceilings of \textbf{60.0\%} for Constant, \textbf{74.1\%} for Progression, \textbf{54.5\%} for Distribute and \textbf{68.6\%} for Arithmetic. Averaged over the rules, this is 62.9\% for type, which never follows Arithmetic, and 64.3\% for size and colour. (The ceilings that we recorded before training were 54–56\% for the first three rules and none for Arithmetic. That count was incorrect, and the values given here replace it.)
 
 \begin{center}\scriptsize\setlength{\tabcolsep}{3pt}
 \begin{tabularx}{\linewidth}{@{}YYY@{}}
@@ -261,7 +261,7 @@ Folded values, individual attributes, exact (type / size / colour) & 57\% / 52\%
 \end{tabularx}
 \end{center}
 
-The ceiling is respected, and ten times more data yield no improvement. On type, accuracy is at the predicted ceiling of about 55\%. (The 57\% at 600 puzzles exceeds it by less than two standard errors.) On size and colour, accuracy is close to 50\% and thus clearly below the ceiling of 66\%, so another factor limits the model there, which we did not identify.
+The ceilings are respected, and ten times more data yield no improvement. All three attributes remain 6 to 15 points below their ceilings, so another factor limits the model as well, which we did not identify.
 
 The values for individual attributes are obtained with a decoder that rounds each bit independently. With our standard decoder, accuracy is much lower, 14.3\% of the complete panels on the test split. The reason is the training objective: if two answers are equally likely, the squared error is minimised by their mean, and the mean of $v$ and $10 - v$ is 5. Appendix~\ref{sec:G.4} gives the details.
 
@@ -276,9 +276,9 @@ Data symmetry & Saves data by a countable factor; no gain with sufficient data &
 Weights shared, symmetry not exact & No loss in distribution, a large loss out of distribution & Within ±1.4 points in distribution. On an unseen combination of rule and attribute, exact size 42.3\% against 84.7 ± 0.6\%, matched 89.5\% against 97.4 ± 0.3\% (one run of the labelled model) \\
 Out of support, transformed puzzles valid & No harm; excludes shortcuts; can improve accuracy & Content-based gates are unaffected by exchanged rows (93.7\%), one gate per panel drops from 97.7\% to about 60\%. Column roles raise exact accuracy on Arithmetic from 20.9\% to 36.0\% on the test split \\
 Out of support, transformed puzzles invalid & No ceiling, possibly more data required & Columns 1 and 2 identified: 98.6\% matched at 6,000 puzzles, 3.0 points lower at 600 \\
-Conflicting & A ceiling independent of the amount of data & Folded values: 49–57\% exact per attribute at 600 puzzles, 50–53\% at 6,000 (ceilings about 55\% on type, 66\% on size and colour) \\
+Conflicting & A ceiling independent of the amount of data & Folded values: 49–57\% exact per attribute at 600 puzzles, 50–53\% at 6,000 (ceilings 62.9\% on type, 64.3\% on size and colour) \\
 \bottomrule
 \end{tabularx}
 \end{center}
 
-The hypotheses derived from Chapter~\ref{ch:3} are confirmed on the benchmark, with two reservations: the comparison on the unseen combination includes only one run of the labelled model, and the ceiling is attained only on type. The next chapter examines the first and the last row of the table more closely. It keeps the model fixed, varies only the rule, and compares exact numerical predictions.
+The hypotheses derived from Chapter~\ref{ch:3} are confirmed on the benchmark, with two reservations: the comparison on the unseen combination includes only one run of the labelled model, and the models with folded values remain clearly below their ceilings. The next chapter examines the first and the last row of the table more closely. It keeps the model fixed, varies only the rule, and compares exact numerical predictions.
