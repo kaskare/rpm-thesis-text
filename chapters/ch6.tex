@@ -113,9 +113,10 @@ Exact equivariance would therefore be redundant if the training data always exhi
 \toprule
 Model & Held out & In training (3,000 per layout) \\
 \midrule
-Facet model (3 seeds) & \textbf{88.6 ± 1.0\%} & 89.1 ± 0.7\% \\
+Facet model, exact symmetry (3 seeds) & \textbf{88.6 ± 1.0\%} & 89.1 ± 0.7\% \\
+Facet model, attribute labels (3 seeds) & 61.8 ± 6.8\% & 88.9 ± 0.4\% \\
 Attribute GNN B, exact symmetry (3 seeds) & \textbf{84.7 ± 0.6\%} & 87.4 ± 1.8\% \\
-Attribute GNN A, labels & 42.3\% & 85.9\% \\
+Attribute GNN A, labels (3 seeds) & 35.4 ± 8.5\% & 86.2 ± 0.4\% \\
 Object GNN & 20.6\% & 83.2\% \\
 MLP & 19.7\% & 68.0\% \\
 ViT, width 224 & 18.5\% & 48.9\% \\
@@ -123,15 +124,15 @@ ViT, width 224 & 18.5\% & 48.9\% \\
 \end{tabularx}
 \end{center}
 
-The two equivariant models lose almost nothing ($-0.5 \pm 1.5$ and $-2.7 \pm 2.4$ points). By construction, they do not distinguish size from colour or type, so what they learn about Progression on one attribute applies to all. GNN A shares its weights in the same way as GNN B and performed equally well in distribution, but here it loses \textbf{43.6 points}. From its training data it had learned to treat the attributes alike only for the combinations that occurred. Figure~\ref{fig:held_out} shows the losses of all models.
+The two equivariant models lose almost nothing ($-0.5 \pm 1.5$ and $-2.7 \pm 2.4$ points). By construction, they do not distinguish size from colour or type, so what they learn about Progression on one attribute applies to all. The labelled models share their weights in the same way and perform equally well when the combination occurs in training. Here, however, the labelled facet model loses \textbf{27 ± 7 points} and GNN A \textbf{51 ± 9 points}. The first of these comparisons is the cleanest, because both versions of the facet model have the same architecture and differ only in the labels. From their training data, the labelled models have learned to treat the attributes alike only for the combinations that occurred. How they treat the missing one is not determined by the data, and the results therefore vary strongly between seeds. Figure~\ref{fig:held_out} shows the losses of all models.
 
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\linewidth]{figures/held_out}
-\caption[{A combination of rule and attribute that never occurs in training}]{A combination of rule and attribute that never occurs in training. Left: puzzles with Progression on size were removed; type never follows Arithmetic in I-RAVEN. Right: exact accuracy on size in unseen puzzles with this combination, for models trained with and without such puzzles. Only the two models with exact symmetry transfer the rule.}\label{fig:held_out}
+\caption[{A combination of rule and attribute that never occurs in training}]{A combination of rule and attribute that never occurs in training. Left: puzzles with Progression on size were removed; type never follows Arithmetic in I-RAVEN. Right: exact accuracy on size in unseen puzzles with this combination, for models trained with and without such puzzles (means over three seeds for the first four). The facet model with labels and Attribute GNN A share their weights but can distinguish the attributes. Only the two models with exact symmetry transfer the rule almost without loss.}\label{fig:held_out}
 \end{figure}
 
-In matched accuracy, the main metric of this thesis, the loss is much smaller, because an incorrect size often leaves the correct candidate closest. On the 2,368 unseen puzzles with the held-out combination, GNN A drops by 7.9 points (from 97.4\% to 89.5\%) and GNN B by 0.2 (from 97.6\% to 97.4\%). Exact equivariance is thus worth more than 40 points when the size has to be generated, and about 8 points when a candidate has to be identified. This result rests on a single run of GNN A, and the cleaner comparison, a facet model with attribute labels trained on the same data, is still missing (Section~\ref{sec:8.6}).
+In matched accuracy, the main metric of this thesis, the loss is much smaller, because an incorrect size often leaves the correct candidate closest. On the 2,368 unseen puzzles with the held-out combination, the labelled facet model reaches 91.7 ± 1.6\% and the equivariant one 97.7 ± 0.1\%; for GNN A and GNN B, the values are 86.7 ± 3.4\% and 97.4 ± 0.3\%. Exact equivariance is thus worth 27 points in the facet model and 49 in the GNN when the size has to be generated, but only 6 and 11 points when a candidate has to be identified.
 
 \textbf{An unseen layout.} We trained on six layouts without \texttt{up-down} and tested on \texttt{up-down}. All three models with one node per attribute transfer without loss (facet model 99.1\%, GNN B 99.5\%, GNN A 99.9\%), whereas the others remain near chance (Object GNN 23.6\%, ViT 14.0\%, MLP 13.3\%). Since GNN A succeeds as well, the transfer is due to the factorisation into attributes and not to exact symmetry. These values are matched accuracies; exact accuracy is zero for all models, because the output weights for the two positions of this layout were never trained.
 
@@ -273,7 +274,7 @@ The values for individual attributes are obtained with a decoder that rounds eac
 Relation of the symmetry to the data & Prediction & Result \\
 \midrule
 Data symmetry & Saves data by a countable factor; no gain with sufficient data & Components: +14.2 points at 100 puzzles, −0.1 at 6,000. Attributes: +13.5 at 600, +6.3 at 6,000. The data factors of 2 and 2–3 hold within the spread of the seeds \\
-Weights shared, symmetry not exact & No loss in distribution, a large loss out of distribution & Within ±1.4 points in distribution. On an unseen combination of rule and attribute, exact size 42.3\% against 84.7 ± 0.6\%, matched 89.5\% against 97.4 ± 0.3\% (one run of the labelled model) \\
+Weights shared, symmetry not exact & No loss in distribution, a large loss out of distribution & Within ±1.4 points in distribution. On an unseen combination of rule and attribute, exact size 61.8 ± 6.8\% against 88.6 ± 1.0\% for the facet model and 35.4 ± 8.5\% against 84.7 ± 0.6\% for the GNN; matched, 6 and 11 points lower \\
 Out of support, transformed puzzles valid & No harm; excludes shortcuts; can improve accuracy & Content-based gates are unaffected by exchanged rows (93.7\%), one gate per panel drops from 97.7\% to about 60\%. Column roles raise exact accuracy on Arithmetic from 20.9\% to 36.0\% on the test split \\
 Out of support, transformed puzzles invalid & No ceiling, possibly more data required & Columns 1 and 2 identified: 98.6\% matched at 6,000 puzzles, 3.0 points lower at 600 \\
 Conflicting & A ceiling independent of the amount of data & Folded values: 49–57\% exact per attribute at 600 puzzles, 50–53\% at 6,000 (ceilings 62.9\% on type, 64.3\% on size and colour) \\
@@ -281,4 +282,4 @@ Conflicting & A ceiling independent of the amount of data & Folded values: 49–
 \end{tabularx}
 \end{center}
 
-The hypotheses derived from Chapter~\ref{ch:3} are confirmed on the benchmark, with two reservations: the comparison on the unseen combination includes only one run of the labelled model, and the models with folded values remain clearly below their ceilings. The next chapter examines the first and the last row of the table more closely. It keeps the model fixed, varies only the rule, and compares exact numerical predictions.
+The hypotheses derived from Chapter~\ref{ch:3} are confirmed on the benchmark, with one reservation: the models with folded values remain clearly below their ceilings. The next chapter examines the first and the last row of the table more closely. It keeps the model fixed, varies only the rule, and compares exact numerical predictions.
