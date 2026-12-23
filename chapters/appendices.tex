@@ -890,16 +890,16 @@ The values for individual attributes are obtained with a decoder that rounds eac
 \textbf{The value-axis model (Section~\ref{sec:7.2}).} For one attribute, let $x_p$ be the value in panel $p$, $v$ a possible answer, and $w_k$ the weight vector for distance $k$. Let $(p, q)$ be neighbouring panels of row $\rho$, and $(p_a, p_b)$ the two panels of the question row. Three counts are used as well: $\pi_\rho(v)$, how often $v$ occurs in row $\rho$; $\delta_\rho$, the number of different values in the row; and $\kappa_\rho$, the number of values it shares with the question row. The shared model computes
 
 \begin{align*}
-h_p(v) &= w_{v - x_p} && \text{[state of value } v \text{ seen from panel } p\text{]}\\
-e_{p,q}(v) &= \tanh\big( M_1 h_p(v) + M_2 h_q(v) \big) && \text{[pair of neighbouring panels]}\\
-d_\rho &= M_4 \operatorname*{mean}_{(p,q) \in \rho} M_3 \sum_{v} e_{p,q}(v) && \text{[row descriptor]}\\
-c &= \tanh\Big( N_1 \operatorname*{mean}_{\rho = 1,2} d_\rho + N_2 d_3 + a_1 \operatorname*{mean}_{\rho = 1,2} \delta_\rho + a_2 \delta_3 + a_3 \operatorname*{mean}_{\rho = 1,2} \kappa_\rho + b_1 \Big) && \text{[the rule]}\\
+h_p(v) &= w_{v - x_p}\\
+e_{p,q}(v) &= \tanh\big( M_1 h_p(v) + M_2 h_q(v) \big)\\
+d_\rho &= M_4 \operatorname*{mean}_{(p,q) \in \rho} M_3 \sum_{v} e_{p,q}(v)\\
+c &= \tanh\Big( N_1 \operatorname*{mean}_{\rho = 1,2} d_\rho + N_2 d_3 + a_1 \operatorname*{mean}_{\rho = 1,2} \delta_\rho + a_2 \delta_3 + a_3 \operatorname*{mean}_{\rho = 1,2} \kappa_\rho + b_1 \Big)\\
 c' &= \tanh(N_3 c + b_2)\\
-o(v) &= \tanh\Big( N_4 c' + K_1 h_{p_b}(v) + K_2\, e_{p_a,p_b}(v) + a_4 \sum_{\rho = 1,2} \pi_\rho(v) + a_5\, \pi_3(v) \Big) && \text{[state of the answer } v\text{]}\\
+o(v) &= \tanh\Big( N_4 c' + K_1 h_{p_b}(v) + K_2\, e_{p_a,p_b}(v) + a_4 \sum_{\rho = 1,2} \pi_\rho(v) + a_5\, \pi_3(v) \Big)\\
 P(v) &= \operatorname{softmax}_v \; n^{\top} \tanh\big( N_5\, o(v) + b_3 \big)
 \end{align*}
 
-It is trained with the squared error between $P$ and the one-hot vector of the right value. Everything that depends on $v$ is a distance or a count, so a shift of all values shifts $P$. The per-value model uses the 51 values without the ring and gives $w$ and the matrices an index for the value. With addition facts, a state is passed along the rows through \texttt{plus(U, W, V)} and enters $c$ and $o(v)$. The doubled and scaled models measure $v - x_p$ in the unit of the row. The repaired descriptor adds the term $M_6 \operatorname{mean}_{(p,q)} M_5 w_{x_q - x_p}$ to $d_\rho$.
+The lines give the state of the value $v$ as seen from panel $p$, the state of two neighbouring panels, the row descriptor, the rule (two lines), the state of the answer $v$, and its probability. The model is trained with the squared error between $P$ and the one-hot vector of the right value. Everything that depends on $v$ is a distance or a count, so a shift of all values shifts $P$. The per-value model uses the 51 values without the ring and gives $w$ and the matrices an index for the value. With addition facts, a state is passed along the rows through \texttt{plus(U, W, V)} and enters $c$ and $o(v)$. The doubled and scaled models measure $v - x_p$ in the unit of the row. The repaired descriptor adds the term $M_6 \operatorname{mean}_{(p,q)} M_5 w_{x_q - x_p}$ to $d_\rho$.
 
 \textbf{The ceiling in the runs (Section~\ref{sec:7.4}).} Over all 172 evaluated epochs of the nine shared runs on the sum, 8 lie above 7.9\%, the highest at 9.7\%. With 507 rows the standard error at 7.9\% is 1.2 points. Mirror stays slightly below the midpoint in the shared model because its steps can also be $\pm 1$, so more of its rows look like a Progression (81 of 503, against 33 of 505).
 
