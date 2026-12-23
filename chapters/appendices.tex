@@ -682,6 +682,7 @@ Rule twins, probes, orbits, linear fit (Chapter~\ref{ch:7}) & \texttt{data\_\all
 Rebuilt Learn-VRF per-attribute MLP (Section~\ref{sec:5.1}) & \texttt{core/\allowbreak{}baselines/\allowbreak{}learnvrf\_\allowbreak{}mlp.py} & \texttt{jobs/\allowbreak{}baselines/\allowbreak{}submit\_\allowbreak{}learnvrf\_\allowbreak{}mlp.sh} \\
 No-pooling row recursion \texttt{v1}–\texttt{v4} (Appendix~\ref{sec:E.2}) & \texttt{core/\allowbreak{}pynl/\allowbreak{}row\_\allowbreak{}recursion.py}, \texttt{row\_\allowbreak{}recursion\_\allowbreak{}v2.py}, \texttt{facet\_\allowbreak{}axis\_\allowbreak{}free.py}, \texttt{facet\_\allowbreak{}recursion.py}, \texttt{facet\_\allowbreak{}recursion\_\allowbreak{}v4.py} & \texttt{jobs/\allowbreak{}pynl/\allowbreak{}submit\_\allowbreak{}row\_\allowbreak{}recursion*.sh}, \texttt{submit\_\allowbreak{}facet\_\allowbreak{}axis\_\allowbreak{}free.sh}, \texttt{submit\_\allowbreak{}facet\_\allowbreak{}recursion*.sh} \\
 GNN B on puzzles with Arithmetic only (Section~\ref{sec:5.7}, Appendix~\ref{sec:G.3}) & \texttt{data\_\allowbreak{}prep/\allowbreak{}arith\_\allowbreak{}big\_\allowbreak{}data.py}, \texttt{core/\allowbreak{}baselines/\allowbreak{}train\_\allowbreak{}baseline.py} & \texttt{jobs/\allowbreak{}baselines/\allowbreak{}submit\_\allowbreak{}grok\_\allowbreak{}small.sh} \\
+I-RAVEN-Weave, first results (Appendix~\ref{sec:H.4}) & \texttt{core/\allowbreak{}baselines/\allowbreak{}train\_\allowbreak{}iq\_\allowbreak{}v2.py}, \texttt{train\_\allowbreak{}vision\_\allowbreak{}v2.py}, \texttt{core/\allowbreak{}frontend/\allowbreak{}train\_\allowbreak{}slot\_\allowbreak{}vit\_\allowbreak{}v2.py}, \texttt{analysis/\allowbreak{}rule\_\allowbreak{}solver\_\allowbreak{}iq\_\allowbreak{}v2\_\allowbreak{}1.py}, \texttt{summarize\_\allowbreak{}iq\_\allowbreak{}v2\_\allowbreak{}runs.py} & \texttt{jobs/\allowbreak{}baselines/\allowbreak{}submit\_\allowbreak{}iq\_\allowbreak{}v2\_\allowbreak{}track1.sh}, \texttt{submit\_\allowbreak{}iq\_\allowbreak{}v2\_\allowbreak{}track2\_\allowbreak{}vision.sh}, \texttt{jobs/\allowbreak{}frontend/\allowbreak{}submit\_\allowbreak{}iq\_\allowbreak{}v2\_\allowbreak{}track3\_\allowbreak{}e2e.sh}, \texttt{submit\_\allowbreak{}iq\_\allowbreak{}rule\_\allowbreak{}solver.sh} \\
 I-RAVEN-Weave dataset (Appendix~\ref{app:H}; \texttt{iraven\_iq\_v2\_1} in the code) & \texttt{data\_\allowbreak{}prep/\allowbreak{}generate\_\allowbreak{}iraven\_\allowbreak{}iq\_\allowbreak{}v2\_\allowbreak{}1.py}, \texttt{render\_\allowbreak{}iraven\_\allowbreak{}iq\_\allowbreak{}v2.py}, \texttt{analysis/\allowbreak{}verify\_\allowbreak{}iraven\_\allowbreak{}iq\_\allowbreak{}v2.py}, \texttt{iq\_\allowbreak{}v2\_\allowbreak{}shortcuts.py}, \texttt{weave\_figure.py} & \texttt{jobs/\allowbreak{}baselines/\allowbreak{}submit\_\allowbreak{}build\_\allowbreak{}iraven\_\allowbreak{}iq\_\allowbreak{}v2\_\allowbreak{}1.sh} \\
 Pre-training sanity checks \& notebooks & \texttt{analysis/\allowbreak{}sanity\_\allowbreak{}checks.py}, \texttt{notebooks/*.ipynb} & Direct CLI; \texttt{jobs/\allowbreak{}pynl/\allowbreak{}submit\_\allowbreak{}notebook.sh} \\
 \bottomrule
@@ -933,7 +934,7 @@ The first descriptor adds $e_{p,q}(v)$ over all values of the ring. Since the su
 
 \chapter{The I-RAVEN-Weave dataset}\label{app:H}
 
-In all puzzles used in this thesis, the rules act along the rows (Section~\ref{sec:8.4}). I-RAVEN-Weave is a dataset that we constructed without this restriction. The name refers to its rules, which run through the matrix in several directions, like the threads of a fabric. This appendix describes the puzzles, their construction, and the checks of the data. No result of the thesis depends on the dataset.
+In all puzzles used in this thesis, the rules act along the rows (Section~\ref{sec:8.4}). I-RAVEN-Weave is a dataset that we constructed without this restriction. The name refers to its rules, which run through the matrix in several directions, like the threads of a fabric. This appendix describes the puzzles, their construction, the checks of the data, and first results. The conclusions of the main text do not depend on it.
 
 \section{The puzzles}\label{sec:H.1}
 
@@ -996,3 +997,54 @@ The same with the positions of these panels & 57.8\% \\
 The classifiers are gradient-boosted trees without any knowledge of the rules. The last two are evaluated on the 5,857 validation puzzles without moving objects and line drawings. They do not measure shortcuts alone, because a rule also determines how often a value occurs. Rather, they provide a baseline that a model should exceed clearly before its accuracy is attributed to the inference of rules.
 
 Two limitations remain. The rules were designed by us, so the dataset measures competence on puzzles from another known generator, and it has not yet been solved by human participants, so its difficulty for people is unknown.
+
+\section{First results}\label{sec:H.4}
+
+Every score in this section comes from a single run and was computed once on the 8,000 test puzzles. The facet model has not been applied to the dataset, because its template connects panels only along the rows and has no attributes for the angle and the mirror image. The learned solvers are small Transformers with about 261,000 weights. They read the symbolic attribute values and, like the facet model, predict the missing panel without access to the candidates. We compare three versions:
+
+\begin{itemize}
+\item \textbf{Mixed attributes, transposition built in.} Every attribute of every object can attend to every other. Pairs of panels that are exchanged by a transposition of the matrix share their weights, so exchanging rows and columns cannot change the answer.
+\item \textbf{Mixed attributes, labelled panels.} The same, but every panel and every component has an identity of its own, and the model can distinguish rows from columns.
+\item \textbf{Separate attributes, transposition built in.} The first version with one restriction: attention between different attributes and between different components is blocked. The number of weights is the same.
+\end{itemize}
+
+\begin{center}\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}YYll@{}}
+\toprule
+Matched accuracy on the test split (chance 12.5\%) & 300 training puzzles per layout & 1,000 & 3,000 \\
+\midrule
+Mixed attributes, transposition built in & 14.4\% & 38.3\% & 71.8\% \\
+Mixed attributes, labelled panels & 14.5\% & 20.2\% & 48.6\% \\
+Separate attributes, transposition built in & \textbf{38.6\%} & \textbf{56.9\%} & \textbf{74.8\%} \\
+GNN on objects / MLP & 13.1\% / 13.1\% & 13.4\% / 13.6\% & 18.3\% / 14.8\% \\
+ResNet on images, trained to select a candidate & 13.2\% & 20.6\% & 35.5\% \\
+Recognizer and programmed rules, from images & 97.4\% & 99.8\% & 99.98\% \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{The images can be read reliably.} The last row combines a recognizer similar to \texttt{SlotViT} with the solver of Section H.2, which knows all rules. It is an upper reference and not a competitor, because every puzzle was accepted only if this solver finds exactly one answer. The learned solver loses nothing behind the same recognizer (71.8\% at 3,000 puzzles).
+
+\textbf{A symmetry of the data helps.} Since the generator treats rows and columns alike, transposition is a data symmetry here. Building it in raises the accuracy by 18 points with 1,000 puzzles and by 23 with 3,000. With 300 puzzles, both versions remain near chance.
+
+\textbf{Separate attributes help with little data, but not for every rule.} With 300 puzzles, the version with separate attributes is the only learned solver clearly above chance. With 3,000 puzzles, its advantage is small on average and depends on the rule type:
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Rule type (3,000 puzzles per layout) & Mixed attributes & Separate attributes \\
+\midrule
+Single direction & 80.0\% & \textbf{81.8\%} \\
+Rows and columns & 76.9\% & \textbf{88.3\%} \\
+Joint & 69.0\% & \textbf{92.6\%} \\
+Whole matrix & \textbf{89.0\%} & 85.4\% \\
+Moving objects & \textbf{45.1\%} & 36.9\% \\
+Coupled & \textbf{82.7\%} & 63.5\% \\
+Set operations & 59.8\% & \textbf{75.1\%} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The version with separate attributes is behind on coupled rules, in which one attribute controls another, and on moving objects. The assumption that attributes can be treated separately is thus subject to the same trade-off as the symmetries in the main text: it saves data where it holds and costs accuracy where it does not.
+
+\textbf{Limits.} We had recorded predictions for these runs, and two of them were not met. The version with mixed attributes and built-in transposition was expected to reach at least 75\% matched (71.8\%) and 40\% exact (31.9\%), and the ResNet was expected to stay below 50\% on rules for the whole matrix, where it reached 84.0\%. The scores should also be read against the 57.8\% that a classifier without any knowledge of the rules reaches on a part of the puzzles (Section H.3). None of the learned solvers generates the complete panel exactly in more than 36.3\% of the puzzles.
