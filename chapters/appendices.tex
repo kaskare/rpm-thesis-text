@@ -709,6 +709,7 @@ Rule twins, probes, orbits, linear fit (Chapter~\ref{ch:7}) & \texttt{data\_\all
 Rebuilt Learn-VRF per-attribute MLP (Section~\ref{sec:5.1}) & \texttt{core/\allowbreak{}baselines/\allowbreak{}learnvrf\_\allowbreak{}mlp.py} & \texttt{jobs/\allowbreak{}baselines/\allowbreak{}submit\_\allowbreak{}learnvrf\_\allowbreak{}mlp.sh} \\
 No-pooling row recursion \texttt{v1}–\texttt{v4} (Appendix~\ref{sec:E.3}) & \texttt{core/\allowbreak{}pynl/\allowbreak{}row\_\allowbreak{}recursion.py}, \texttt{row\_\allowbreak{}recursion\_\allowbreak{}v2.py}, \texttt{facet\_\allowbreak{}axis\_\allowbreak{}free.py}, \texttt{facet\_\allowbreak{}recursion.py}, \texttt{facet\_\allowbreak{}recursion\_\allowbreak{}v4.py} & \texttt{jobs/\allowbreak{}pynl/\allowbreak{}submit\_\allowbreak{}row\_\allowbreak{}recursion*.sh}, \texttt{submit\_\allowbreak{}facet\_\allowbreak{}axis\_\allowbreak{}free.sh}, \texttt{submit\_\allowbreak{}facet\_\allowbreak{}recursion*.sh} \\
 Grokking \& single-operator diagnostics (Appendix~\ref{sec:E.2}) & \texttt{data\_\allowbreak{}prep/\allowbreak{}arith\_\allowbreak{}big\_\allowbreak{}data.py}, \texttt{arith\_op\_data.py}, \texttt{core/\allowbreak{}pynl/\allowbreak{}facet\_\allowbreak{}stream.py} & \texttt{jobs/\allowbreak{}pynl/\allowbreak{}submit\_\allowbreak{}arith\_\allowbreak{}big.sh}, \texttt{submit\_\allowbreak{}grok\_\allowbreak{}fold.sh}, \texttt{submit\_\allowbreak{}arith\_\allowbreak{}op.sh}, \texttt{jobs/\allowbreak{}baselines/\allowbreak{}submit\_\allowbreak{}grok\_\allowbreak{}small.sh} \\
+I-RAVEN-Weave dataset (Appendix~\ref{app:H}; \texttt{iraven\_iq\_v2\_1} in the code) & \texttt{data\_\allowbreak{}prep/\allowbreak{}generate\_\allowbreak{}iraven\_\allowbreak{}iq\_\allowbreak{}v2\_\allowbreak{}1.py}, \texttt{render\_\allowbreak{}iraven\_\allowbreak{}iq\_\allowbreak{}v2.py}, \texttt{analysis/\allowbreak{}verify\_\allowbreak{}iraven\_\allowbreak{}iq\_\allowbreak{}v2.py}, \texttt{iq\_\allowbreak{}v2\_\allowbreak{}shortcuts.py}, \texttt{weave\_figure.py} & \texttt{jobs/\allowbreak{}baselines/\allowbreak{}submit\_\allowbreak{}build\_\allowbreak{}iraven\_\allowbreak{}iq\_\allowbreak{}v2\_\allowbreak{}1.sh} \\
 Pre-training sanity checks \& notebooks & \texttt{analysis/\allowbreak{}sanity\_\allowbreak{}checks.py}, \texttt{notebooks/*.ipynb} & Direct CLI; \texttt{jobs/\allowbreak{}pynl/\allowbreak{}submit\_\allowbreak{}notebook.sh} \\
 \bottomrule
 \end{xltabular}}
@@ -936,3 +937,69 @@ The first descriptor adds $e_{p,q}(v)$ over all values of the ring. Since the su
 \includegraphics[width=\linewidth]{figures/facet_axis_iravenx}
 \caption[{The facet model with unnamed values and addition facts on an Arithmetic attribute with rows of three (\texttt{7 = 3 + 4}, \texttt{8 = 3 + 5}, \texttt{7 = 5 + ?}, so the answer is \texttt{2})}]{The facet model with unnamed values and addition facts on an Arithmetic attribute with rows of three (\texttt{7 = 3 + 4}, \texttt{8 = 3 + 5}, \texttt{7 = 5 + ?}, so the answer is \texttt{2}). Facts about distances (purple) and messages within a row (blue) work in the same way at every value. Information that is passed along the addition facts (orange) carries sums and differences along the row to a check of the complete rows and to the answer.}\label{fig:facet_axis_iravenx}
 \end{figure}
+
+\chapter{The I-RAVEN-Weave dataset}\label{app:H}
+
+In all puzzles used in this thesis, the rules act along the rows (Section~\ref{sec:8.4}). I-RAVEN-Weave is a dataset that we constructed without this restriction. The name refers to its rules, which run through the matrix in several directions, like the threads of a fabric. This appendix describes the puzzles, their construction, and the checks of the data. No result of the thesis depends on the dataset.
+
+\section{The puzzles}\label{sec:H.1}
+
+A puzzle has the format of I-RAVEN: eight context panels, eight candidates, and one of the seven spatial layouts of Section~\ref{sec:2.1}. An eighth layout consists of line drawings, composed of twelve possible line segments. The objects have a type, a size and a colour, with the same numbers of values as in I-RAVEN, a position, and two further attributes: an \emph{angle}, in steps of 45°, and a \emph{mirror image}. In I-RAVEN the angle is a distractor. Here it follows rules, and the five shapes are asymmetric, so that all 16 combinations of angle and mirror image look different.
+
+Every puzzle belongs to one of seven rule types, which are equally frequent:
+
+\begin{center}\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+Rule type & Description \\
+\midrule
+Single direction & All attributes follow rules along the same direction: rows, columns, or diagonals that continue at the opposite edge \\
+Rows and columns & Some attributes follow rules along the rows, the others along the columns \\
+Joint & The value of an attribute combines one contribution of its row and one of its column, so that neither direction explains it alone \\
+Whole matrix & Panels are reflections or half turns of the panels on the opposite side of the matrix \\
+Moving objects & Two or three objects move and turn independently of each other. Objects that meet cover each other or cancel out \\
+Coupled & One attribute controls another. For example, the colour determines by how much the object turns next \\
+Set operations & The third panel contains the union, the intersection or the symmetric difference of the positions or lines in the first two \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Along a line, size and colour follow the rules of I-RAVEN, a cyclic progression, or a reflection of the value range. The angle changes by a fixed turn or by a reflection, among others. The type has no natural order. It is therefore either constant or follows Distribute Three. Figure~\ref{fig:iraven_weave} shows four examples.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/iraven_weave}
+\caption[{Four puzzles of I-RAVEN-Weave, with the correct candidate framed}]{Four puzzles of I-RAVEN-Weave, with the correct candidate framed. (a) Every row contains the same three types, and the size grows by one step from panel to panel, with the smallest size following the largest. Down the columns, the colour alternates between a light and a dark shade. (b) In every row, the third panel is the first one reflected top to bottom. In every column, it is the first one turned by 180°. (c) Each of the three objects moves by its own rule, and two objects that meet cancel out, as in the first row. (d) Down every column, the third panel contains the lines that occur in exactly one of the first two.}\label{fig:iraven_weave}
+\end{figure}
+
+\section{Construction}\label{sec:H.2}
+
+\textbf{One answer per context.} For every generated context, a solver tries all rules of the dataset and collects the panels that they allow as an answer. A puzzle is accepted only if this set contains the correct panel and no other. The context alone therefore determines the answer, which is important for models that generate the missing panel without access to the candidates.
+
+\textbf{Candidates.} In most puzzles, the candidates combine two values for each of three properties, so that each value occurs four times and the candidates are balanced, as in I-RAVEN. The properties are chosen such that the rule type is tested: if the rules act along rows and columns, for example, at least one of the three depends on the rows and another on the columns. For rules on the whole matrix, the candidates are the eight images of the first panel under quarter turns and reflections. For moving objects, two objects meet in the answer panel in half of the puzzles, and four of the incorrect candidates then follow the other rule for collisions.
+
+\textbf{Rows and columns are interchangeable.} The generator treats both directions alike. If the context of a puzzle is transposed, the result is again a valid puzzle with the same answer, in contrast to I-RAVEN (Section~\ref{sec:8.4}).
+
+\textbf{Size.} The dataset contains 24,000 puzzles for training, 2,400 for model selection, 8,000 for validation and 8,000 for testing, distributed evenly over the eight layouts. Moving objects and set operations require several positions and occur in three and four layouts, respectively. Every puzzle is available as symbolic attribute values and as images of $160 \times 160$ pixels per panel.
+
+\section{Checks}\label{sec:H.3}
+
+\begin{center}\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}YY@{}}
+\toprule
+Check & Result \\
+\midrule
+Test puzzles whose context allows exactly one answer & 100\% \\
+Test puzzles with the same single correct candidate after transposition & 100\% \\
+Puzzles of the types rows and columns, joint, and coupled that can be solved along a single direction (test) & 0\% \\
+Contexts that occur more than once in the dataset, also up to transposition, reflection and half turns & 0 \\
+Accuracy of a classifier restricted to the candidates (validation) & 13.1\% (chance 12.5\%) \\
+The same with the number of context panels that contain each value & 37.0\% \\
+The same with the positions of these panels & 57.8\% \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The classifiers are gradient-boosted trees without any knowledge of the rules. The last two are evaluated on the 5,857 validation puzzles without moving objects and line drawings. They do not measure shortcuts alone, because a rule also determines how often a value occurs. Rather, they provide a baseline that a model should exceed clearly before its accuracy is attributed to the inference of rules.
+
+Two limitations remain. The rules were designed by us, so the dataset measures competence on puzzles from another known generator, and it has not yet been solved by human participants, so its difficulty for people is unknown.
