@@ -71,7 +71,7 @@ Row fold, I-RAVEN-X $3 \times 10$, \texttt{0–50} & 160 GB / 71 GB & 5.0 h \\
 \end{tabularx}
 \end{center}
 
-For the 100,000-puzzle diagnostic runs in Appendix~\ref{sec:E.2}, \texttt{core/\allowbreak{}pynl/\allowbreak{}facet\_\allowbreak{}stream.py} streams and re-grounds puzzles in chunks per epoch; multi-checkpoint evaluation jobs spawn a fresh Python/JVM process per checkpoint; and notebooks execute exclusively on compute nodes via \texttt{sbatch ... jupyter nbconvert --execute}.
+Multi-checkpoint evaluation jobs spawn a fresh Python/JVM process per checkpoint; and notebooks execute exclusively on compute nodes via \texttt{sbatch ... jupyter nbconvert --execute}.
 
 \section{Additional API constraints}\label{sec:A.6}
 
@@ -588,7 +588,7 @@ Facet, 1 run (\texttt{600 / 6,000}) & – & 31.2 $\to$ \textbf{24.7} / 65.5 $\to
 
 (At 6,000 puzzles, saved matched-selected checkpoints shift \texttt{7.5 -> 8.4} on shared sum—within $\pm 0.85$ binomial error of 7.9\%—\texttt{92.9 -> 91.0} on shared midpoint, \texttt{53.5 -> 51.6} on per-value sum, and \texttt{75.2 -> 73.8} on per-value midpoint.)
 
-\chapter{Negative results and row-length recursion}\label{app:E}
+\chapter{Transfer to other row lengths}\label{app:E}
 
 \section{Pooled column-role and row-fold templates do not extrapolate across row lengths}\label{sec:E.1}
 
@@ -611,34 +611,7 @@ Column roles (co-trained on rows of 5 \& 10) & 79.3 (14.2), \emph{trained} & 93.
 
 Across every untrained length, matched accuracy stalls at 47.7–66.3\% and only Constant transfers: even after co-training on lengths 5 and 10, exact rule decoding on rows of 20 (\texttt{Constant /\allowbreak{} Progression /\allowbreak{} Distribute /\allowbreak{} Arithmetic}) drops to \texttt{99.7 /\allowbreak{} 2.9 /\allowbreak{} 11.3 /\allowbreak{} 4.7} for the fold and \texttt{98.3 /\allowbreak{} 38.6 /\allowbreak{} 5.8 /\allowbreak{} 3.9} for roles (collapsing the fold's 99.2\% trained-length Progression to 2.9\%). Parameter sharing across steps makes length extrapolation \emph{syntactically possible} without making recurrent states \emph{length-invariant}: readouts calibrate to the state distribution after the trained step count, compounded by $\tanh$ saturation across 19 steps and length-dependent generator initial-value distributions (while mean pooling over \texttt{mid} remains sensitive to operand count). On 3-column I-RAVEN, the row fold also trails the plain facet model (\texttt{95.8 (63.0)} vs. \texttt{97.3 (69.1)}).
 
-\section{Absence of grokking on 10-column Arithmetic}\label{sec:E.2}
-
-To test whether low 10-column Arithmetic exact scores simply reflect insufficient training updates or missing weight-decay-driven \emph{grokking}~\cite{power2022grokking,nanda2023progress,liu2023omnigrok,varma2023explaining}, we generated a 100,000-puzzle diagnostic dataset of 10-column I-RAVEN-X (\texttt{0–50}) containing \emph{exclusively} Arithmetic attributes (\texttt{data\_\allowbreak{}prep/\allowbreak{}arith\_\allowbreak{}big\_\allowbreak{}data.py}):
-
-\begin{center}\scriptsize\setlength{\tabcolsep}{3pt}
-\begin{tabularx}{\linewidth}{@{}YlYYY@{}}
-\toprule
-Model & Parameters & Training puzzles & Weight decay / recipe & Arithmetic exact \% (\texttt{train / unseen}) \\
-\midrule
-Column roles, wide & 1,390k & 100,000 & 0.1 decoupled per puzzle & 51.6 / 52.4 at 40k puzzles; 38.7 / 38.8 at 120k (cancelled) \\
-Attribute GNN B, 16× (no dropout) & 25.6M & 100,000 & 0.1, constant lr & 99.2 / \textbf{99.3} (epoch 45) \\
-Attribute GNN B, 16× (grokking recipe) & 25.6M & 1,000 / 3,000 / 10,000 & wd 1.0, $\beta_2 = 0.98$ & Best 51.6/46.3, 19.0/20.1, 26.5/27.1; loss diverged by 12k steps \\
-Attribute GNN B, 16× & 25.6M & 1,000 & wd 0 / 0.1 & 99.8 / \textbf{98.3}, 99.7 / 97.0 (within 16,000 steps) \\
-Attribute GNN B, 16× & 25.6M & 3,000 & wd 0.1 & 99.1 / \textbf{99.0} (12,000 steps) \\
-Attribute GNN B, 16× & 25.6M & 100 & wd 0 / 0.1 & 100 / 6.4, 100 / 10.4 (300,000 steps) \\
-Attribute GNN B, 16× & 25.6M & 300 & wd 0.1 & 100 / 61.7 at 16k steps $\to$ decayed to 24–30 by 300k \\
-Attribute GNN B, 1× & 1.6M & 1,000 & wd 0 & 100 / \textbf{98.0} (epoch 1,750 of 2,500) \\
-Row fold & 305k & 1,000 & wd 0 & Best 90.7 / \textbf{63.4} (ep 110) $\to$ 98 / 48 by 400k updates \\
-Row fold (init $\times 1 / \times 3$) & 305k & 1,000 & wd 1.0 every 100 puzzles & Best 25.7 / 24.6, 23.9 / 24.5 (underfit) \\
-Row fold & 305k & 300 & wd 1.0 & Best 31.7 / 29.0 (underfit) \\
-Row fold & 305k & 1,000 & wd 0.03 / 0.01 & Best 86.1 / \textbf{65.7} (ep 125), 81.1 / 58.7 (ep 95) $\to$ 86/43, 97/46 over last 100 ep \\
-\bottomrule
-\end{tabularx}
-\end{center}
-
-No delayed grokking transition occurred anywhere: at $\ge 1{,}000$ Arithmetic-only puzzles, GNN B generalised immediately alongside training loss (98.0–99.3\% unseen), whereas at 100–300 puzzles or in the single-puzzle-update PyNeuraLogic row fold, models either memorised permanently across 300k–600k updates or failed to fit under strong weight decay. Crucially, transferring GNN B's successful unregularised recipe (zero dropout, zero weight decay, constant learning rate, 40,000 steps) back onto the \emph{mixed-rule} $3 \times 10$ benchmark lifted 1× GNN B Arithmetic exact accuracy from 22.7\% to \textbf{45.1\% and 54.0\%} across two seeds (97.9\% and 98.2\% whole-puzzle matched), showing that the regularisation tuned on I-RAVEN had held the PyTorch baselines back on $3 \times 10$ (Section~\ref{sec:5.7}). The remaining distance to 98\% is not explained. The mixed training set has about as many Arithmetic rows to complete as the 1,000 Arithmetic-only puzzles (2,978 against 3,000). On the mixed set, however, the network must also recognise the rule, and it saw each puzzle at most 425 times instead of 1,750.
-
-\section{Zero-shot row-length and value-range transfer via no-pooling recursion}\label{sec:E.3}
+\section{Zero-shot row-length and value-range transfer via no-pooling recursion}\label{sec:E.2}
 
 \textbf{Design principle.} Why did Appendix~\ref{sec:E.1} fail while recursive logic should generalise across arbitrary chain lengths? Pooling operators (\texttt{avg}, \texttt{sum}, \texttt{max}) alter neuron fan-in or activation distributions as row length $n$ grows. We therefore designed templates trained exclusively on single-object (\texttt{center\_single}) \textbf{3-column} I-RAVEN-X (\texttt{0–50}, 6,000 puzzles—where each panel contains one object so facts \texttt{x(P, A, V)} index panels directly; extending to multi-object layouts would require object-indexed facts \texttt{x(O, A, V)} as in \texttt{facet\_axis}) and evaluated zero-shot across row lengths \texttt{3, 4, 5, 7, 10, 15, 20} and value ranges up to \texttt{0–1,000} (with lengths 7 and 15 generated only \emph{after} architecture freeze), enforcing strict \textbf{zero pooling}: every non-output rule has at most one grounding per head atom, and information propagates strictly left-to-right along \texttt{next(P, Q)} to terminal blank \texttt{q}:
 
@@ -696,7 +669,7 @@ I-RAVEN-X facet, copy links, content gates & \texttt{bench\_\allowbreak{}hub\_\a
 Column roles, row fold, seeds, mixed lengths & \texttt{bench\_\allowbreak{}hub\_\allowbreak{}grounding.py --columns roles|fold --seed S} & \texttt{jobs/\allowbreak{}pynl/\allowbreak{}submit\_\allowbreak{}column\_\allowbreak{}roles.sh} \\
 Symmetry ablations \& sample multipliers (Chapter~\ref{ch:6}) & \texttt{bench\_\allowbreak{}hub\_\allowbreak{}grounding.py --label-components|attributes}, \texttt{--per-comp|attr-weights}, \texttt{analysis/\allowbreak{}seeds\_\allowbreak{}summary.py} & \texttt{jobs/\allowbreak{}pynl/\allowbreak{}submit\_\allowbreak{}symmetry\_\allowbreak{}ablation.sh} \\
 Learning curves, unseen layout, held-out pair & \texttt{bench\_\allowbreak{}hub\_\allowbreak{}grounding.py}, \texttt{core/\allowbreak{}baselines/\allowbreak{}train\_\allowbreak{}baseline.py} & \texttt{jobs/\allowbreak{}pynl/\allowbreak{}submit\_\allowbreak{}facet\_\allowbreak{}curves.sh}, \texttt{jobs/\allowbreak{}baselines/\allowbreak{}submit\_\allowbreak{}curves.sh} \\
-Wrong-symmetry controls (Section~\ref{sec:6.7}) & \texttt{bench\_\allowbreak{}hub\_\allowbreak{}grounding.py --columns tie12}, \texttt{--fold-values}, \texttt{facet\_\allowbreak{}rule\_\allowbreak{}eval.py}; ceilings: \texttt{analysis/\allowbreak{}fold\_\allowbreak{}ceilings.py} & \texttt{jobs/\allowbreak{}pynl/\allowbreak{}submit\_\allowbreak{}wrong\_\allowbreak{}symmetry.sh} \\
+Wrong-symmetry controls (Section~\ref{sec:6.7}, Appendix~\ref{sec:G.4}) & \texttt{bench\_\allowbreak{}hub\_\allowbreak{}grounding.py --columns tie12}, \texttt{--fold-values}, \texttt{facet\_\allowbreak{}rule\_\allowbreak{}eval.py}; ceilings: \texttt{analysis/\allowbreak{}fold\_\allowbreak{}ceilings.py} & \texttt{jobs/\allowbreak{}pynl/\allowbreak{}submit\_\allowbreak{}wrong\_\allowbreak{}symmetry.sh} \\
 Transformed \& transposed matrices (Appendix~\ref{sec:D.3}) & \texttt{facet\_\allowbreak{}rule\_\allowbreak{}eval.py}, \texttt{core/\allowbreak{}pynl/\allowbreak{}rpm\_\allowbreak{}reference\_\allowbreak{}solvers.py --transpose}, \texttt{train\_\allowbreak{}baseline.py --eval-only} & \texttt{jobs/\allowbreak{}pynl/\allowbreak{}submit\_\allowbreak{}transpose.sh} \\
 Zero-training model \& dataset symmetry audits & \texttt{core/\allowbreak{}pynl/\allowbreak{}facet\_\allowbreak{}symmetry\_\allowbreak{}check.py}, \texttt{analysis/\allowbreak{}dataset\_\allowbreak{}symmetry\_\allowbreak{}check.py} & Direct CLI execution from repo root \\
 PyTorch baselines \& capacity/reg grids & \texttt{data\_\allowbreak{}prep/\allowbreak{}prepare\_\allowbreak{}baseline\_\allowbreak{}data.py}, \texttt{prepare\_\allowbreak{}baseline\_\allowbreak{}images.py}, \texttt{core/\allowbreak{}baselines/\allowbreak{}train\_\allowbreak{}baseline.py}, \texttt{analysis/\allowbreak{}summarize\_\allowbreak{}baselines.py} & \texttt{jobs/\allowbreak{}baselines/\allowbreak{}submit\_\allowbreak{}baselines.sh}, \texttt{submit\_sweep.sh}, \texttt{submit\_\allowbreak{}regularized.sh}, \texttt{submit\_final.sh}, \texttt{submit\_\allowbreak{}attr\_\allowbreak{}gnn.sh}, \texttt{submit\_vit.sh} \\
@@ -707,8 +680,8 @@ Value-axis testbed (Section~\ref{sec:4.5}, Appendix~\ref{sec:D.1}) & \texttt{cor
 Rule twins, probes, orbits, linear fit (Chapter~\ref{ch:7}) & \texttt{data\_\allowbreak{}prep/\allowbreak{}rule\_\allowbreak{}twins.py}, \texttt{value\_\allowbreak{}axis.py --ring --kernel --pair [--scale|--gate|--steps]}, \texttt{analysis/\allowbreak{}twins\_\allowbreak{}seeds.py}, \texttt{twins\_probe.py}, \texttt{rule\_orbits.py}, \texttt{twins\_\allowbreak{}linear\_\allowbreak{}fit.py}, \texttt{pricing\_checks.py} & \texttt{jobs/\allowbreak{}pynl/\allowbreak{}submit\_\allowbreak{}rule\_\allowbreak{}twins.sh}, \texttt{submit\_\allowbreak{}twins\_\allowbreak{}dump.sh}, \texttt{jobs/\allowbreak{}baselines/\allowbreak{}submit\_\allowbreak{}twins.sh} \\
 \texttt{facet\_axis} \& zero-shot value ranges (Section~\ref{sec:7.9}) & \texttt{core/\allowbreak{}pynl/\allowbreak{}facet\_\allowbreak{}axis.py}, \texttt{analysis/\allowbreak{}value\_\allowbreak{}range\_\allowbreak{}counts.py}, \texttt{stretch\_check.py} & \texttt{jobs/\allowbreak{}pynl/\allowbreak{}submit\_\allowbreak{}facet\_\allowbreak{}axis.sh}, \texttt{submit\_\allowbreak{}facet\_\allowbreak{}axis\_\allowbreak{}range.sh} \\
 Rebuilt Learn-VRF per-attribute MLP (Section~\ref{sec:5.1}) & \texttt{core/\allowbreak{}baselines/\allowbreak{}learnvrf\_\allowbreak{}mlp.py} & \texttt{jobs/\allowbreak{}baselines/\allowbreak{}submit\_\allowbreak{}learnvrf\_\allowbreak{}mlp.sh} \\
-No-pooling row recursion \texttt{v1}–\texttt{v4} (Appendix~\ref{sec:E.3}) & \texttt{core/\allowbreak{}pynl/\allowbreak{}row\_\allowbreak{}recursion.py}, \texttt{row\_\allowbreak{}recursion\_\allowbreak{}v2.py}, \texttt{facet\_\allowbreak{}axis\_\allowbreak{}free.py}, \texttt{facet\_\allowbreak{}recursion.py}, \texttt{facet\_\allowbreak{}recursion\_\allowbreak{}v4.py} & \texttt{jobs/\allowbreak{}pynl/\allowbreak{}submit\_\allowbreak{}row\_\allowbreak{}recursion*.sh}, \texttt{submit\_\allowbreak{}facet\_\allowbreak{}axis\_\allowbreak{}free.sh}, \texttt{submit\_\allowbreak{}facet\_\allowbreak{}recursion*.sh} \\
-Grokking \& single-operator diagnostics (Appendix~\ref{sec:E.2}) & \texttt{data\_\allowbreak{}prep/\allowbreak{}arith\_\allowbreak{}big\_\allowbreak{}data.py}, \texttt{arith\_op\_data.py}, \texttt{core/\allowbreak{}pynl/\allowbreak{}facet\_\allowbreak{}stream.py} & \texttt{jobs/\allowbreak{}pynl/\allowbreak{}submit\_\allowbreak{}arith\_\allowbreak{}big.sh}, \texttt{submit\_\allowbreak{}grok\_\allowbreak{}fold.sh}, \texttt{submit\_\allowbreak{}arith\_\allowbreak{}op.sh}, \texttt{jobs/\allowbreak{}baselines/\allowbreak{}submit\_\allowbreak{}grok\_\allowbreak{}small.sh} \\
+No-pooling row recursion \texttt{v1}–\texttt{v4} (Appendix~\ref{sec:E.2}) & \texttt{core/\allowbreak{}pynl/\allowbreak{}row\_\allowbreak{}recursion.py}, \texttt{row\_\allowbreak{}recursion\_\allowbreak{}v2.py}, \texttt{facet\_\allowbreak{}axis\_\allowbreak{}free.py}, \texttt{facet\_\allowbreak{}recursion.py}, \texttt{facet\_\allowbreak{}recursion\_\allowbreak{}v4.py} & \texttt{jobs/\allowbreak{}pynl/\allowbreak{}submit\_\allowbreak{}row\_\allowbreak{}recursion*.sh}, \texttt{submit\_\allowbreak{}facet\_\allowbreak{}axis\_\allowbreak{}free.sh}, \texttt{submit\_\allowbreak{}facet\_\allowbreak{}recursion*.sh} \\
+GNN B on puzzles with Arithmetic only (Section~\ref{sec:5.7}, Appendix~\ref{sec:G.3}) & \texttt{data\_\allowbreak{}prep/\allowbreak{}arith\_\allowbreak{}big\_\allowbreak{}data.py}, \texttt{core/\allowbreak{}baselines/\allowbreak{}train\_\allowbreak{}baseline.py} & \texttt{jobs/\allowbreak{}baselines/\allowbreak{}submit\_\allowbreak{}grok\_\allowbreak{}small.sh} \\
 I-RAVEN-Weave dataset (Appendix~\ref{app:H}; \texttt{iraven\_iq\_v2\_1} in the code) & \texttt{data\_\allowbreak{}prep/\allowbreak{}generate\_\allowbreak{}iraven\_\allowbreak{}iq\_\allowbreak{}v2\_\allowbreak{}1.py}, \texttt{render\_\allowbreak{}iraven\_\allowbreak{}iq\_\allowbreak{}v2.py}, \texttt{analysis/\allowbreak{}verify\_\allowbreak{}iraven\_\allowbreak{}iq\_\allowbreak{}v2.py}, \texttt{iq\_\allowbreak{}v2\_\allowbreak{}shortcuts.py}, \texttt{weave\_figure.py} & \texttt{jobs/\allowbreak{}baselines/\allowbreak{}submit\_\allowbreak{}build\_\allowbreak{}iraven\_\allowbreak{}iq\_\allowbreak{}v2\_\allowbreak{}1.sh} \\
 Pre-training sanity checks \& notebooks & \texttt{analysis/\allowbreak{}sanity\_\allowbreak{}checks.py}, \texttt{notebooks/*.ipynb} & Direct CLI; \texttt{jobs/\allowbreak{}pynl/\allowbreak{}submit\_\allowbreak{}notebook.sh} \\
 \bottomrule
@@ -761,7 +734,7 @@ Rows 1 and 2 (rows of three) & Data symmetry & The rows are drawn independently 
 Rows 1 and 2 (rows of ten) & Out of support, still valid & Distribute rows are shifted copies of row 1 & Section~\ref{sec:6.5} \\
 Middle columns (rows of ten) & Out of support, valid for Arithmetic and Distribute answers & The order in a sum does not matter, but the values are distributed differently in every column & Section~\ref{sec:6.6} \\
 Columns 1 and 2 (rows of three) & Out of support, not valid for Progression & The step loses its direction & Section~\ref{sec:6.7} \\
-Values $v$ and $v_{\max} - v$ treated as equal & Conflicting & The reflected puzzle occurs and has the reflected answer & Section~\ref{sec:6.7} \\
+Values $v$ and $v_{\max} - v$ treated as equal & Conflicting & The reflected puzzle occurs and has the reflected answer & Appendix~\ref{sec:G.4} \\
 Shift of all values & Data symmetry for Constant, Progression, Distribute and midpoint; conflicting for a sum & The sum of two shifted numbers is not the shifted sum & Chapter~\ref{ch:7} \\
 \bottomrule
 \end{tabularx}
@@ -844,7 +817,7 @@ Copy links with gates by content & \texttt{--copy-links --copy-gates content} & 
 Named columns, rows of ten & \texttt{--columns named} & 1,411k \\
 Column roles & \texttt{--columns roles} & 288k \\
 Columns 1 and 2 alike & \texttt{--columns tie12} & See Appendix~\ref{app:D} \\
-Folded values & \texttt{--fold-values} & See Appendix~\ref{app:D} \\
+Folded values & \texttt{--fold-values} & See Appendix~\ref{sec:G.4} \\
 Value-axis model, shared / per value, \texttt{plus} given & \texttt{core/\allowbreak{}pynl/\allowbreak{}value\_\allowbreak{}axis.py}, \texttt{--per-value} & 10.8k / 335k \\
 Value-axis model, learned use of \texttt{plus} & \texttt{core/\allowbreak{}pynl/\allowbreak{}value\_\allowbreak{}axis.py --learned-plus} & 19,937 on the ring \\
 Doubled / scaled unit & \texttt{core/\allowbreak{}pynl/\allowbreak{}value\_\allowbreak{}axis.py --scale pow2} / \texttt{step} & 14,785 \\
@@ -871,6 +844,8 @@ The gates of the copy links start almost closed (bias $-6$).
 
 \textbf{Joint training (Section~\ref{sec:5.3}).} The layers of the facet model have no bias, and $\operatorname{norm}$ maps the zero vector to itself. An input of $10^{-6}$ in place of 0 is scaled up to length one and changes the direction of the state.
 
+\textbf{GNN B without regularisation (Section~\ref{sec:5.7}).} The network is trained without dropout and weight decay, at a constant learning rate, for 40,000 steps. Compared with the regularised settings tuned on I-RAVEN, this raises its exact accuracy on Arithmetic in rows of ten from 22.7\% to 45.1\% and 54.0\% (two seeds). The same recipe on 1,000 puzzles in which every attribute follows Arithmetic gives 98.0\% (one seed). These puzzles contain 3,000 Arithmetic question rows, about as many as the 2,978 in the standard training set. The two settings differ in two respects: the network does not have to infer which rule applies, and it processes each puzzle 1,750 times instead of at most 425. We did not separate these effects.
+
 \textbf{Cost (Section~\ref{sec:5.8}).} Grounding takes 10–165 ms per puzzle, once at the start of a run. For the facet model with unnamed values and \texttt{plus} this adds up to 2–4 hours.
 
 \section{Details for Chapter~\ref{ch:6}}\label{sec:G.4}
@@ -881,13 +856,31 @@ The gates of the copy links start almost closed (bias $-6$).
 
 \textbf{The unseen combination (Section~\ref{sec:6.4}).} Compared with training on all 6,000 puzzles per layout, the facet model loses 2.1 points of exact size and GNN B 1.6. The single seeds of the labelled models give 65.5, 53.9 and 65.9\% (facet model, \texttt{--label-attributes}) and 42.3, 26.0 and 38.0\% (GNN A). In matched accuracy on the same puzzles, the labelled facet model falls from 97.9 ± 0.3\% to 91.7 ± 1.6\% and GNN A from 97.4 ± 0.1\% to 86.7 ± 3.4\%. This experiment uses the unseen puzzles only and was not repeated on the test split.
 
-\textbf{Copy links (Section~\ref{sec:6.5}).} On the test split the model with one gate per panel reaches 96.7 ± 0.5\% and the one with gates by content 93.7 ± 1.9\%. When the links copy the values of an unrelated puzzle, they improve the model by 1.9 points, against 12.4 points for genuine links (one seed). For GNN A, exact Distribute falls from 59.9\% to 1.0\% when rows 1 and 2 are exchanged. Trained without regularisation, with the settings of GNN B in Appendix~\ref{sec:E.2}, GNN A reaches 96.9\% (49.6\%) and 98.2\% (46.8\%) with two seeds, and 58.2\% (22.1\%) and 56.1\% (21.4\%) with rows 1 and 2 exchanged. Its exact accuracy on Arithmetic is 44.1\% and 36.8\%.
+\textbf{Copy links (Section~\ref{sec:6.5}).} On the test split the model with one gate per panel reaches 96.7 ± 0.5\% and the one with gates by content 93.7 ± 1.9\%. When the links copy the values of an unrelated puzzle, they improve the model by 1.9 points, against 12.4 points for genuine links (one seed). For GNN A, exact Distribute falls from 59.9\% to 1.0\% when rows 1 and 2 are exchanged. Trained without regularisation, with the settings of GNN B in Appendix~\ref{sec:G.3}, GNN A reaches 96.9\% (49.6\%) and 98.2\% (46.8\%) with two seeds, and 58.2\% (22.1\%) and 56.1\% (21.4\%) with rows 1 and 2 exchanged. Its exact accuracy on Arithmetic is 44.1\% and 36.8\%.
 
 \textbf{Column roles (Section~\ref{sec:6.6}).} On the test split the model with column roles matches 94.3 ± 0.5\% and the one with named columns 87.1 ± 2.0\%.
 
 \textbf{Columns 1 and 2 treated alike (Section~\ref{sec:6.7}).} On the test split this model matches 98.9\% (94.3\% exact) with 6,000 puzzles and 92.6\% (78.4\%) with 600; the normal model has 99.6\% (97.7\%) and 95.7\% (82.6\%). The unseen puzzles contain 238 additions and 224 subtractions that can be told apart. With 6,000 puzzles, subtraction recovers to 89.3\% (96.9\% in the normal model) and addition is at 89.5\% (92.9\%).
 
-\textbf{Folded values (Section~\ref{sec:6.7}).} The squared error is smallest at the average of the possible answers~\cite[Theorem 4.8]{wang2023general}. For the equally likely answers $v$ and $10 - v$, the bits between the two values are then predicted as 0.5. Our usual decoder adds up the bits and rounds, which gives 5. On the test split it yields 21.1\% on Constant, 40.4\% on Progression, 9.3\% on Distribute and 25.8\% on Arithmetic. A decoder that rounds each bit on its own turns 0.5 into 0 and so returns the smaller of the two values, which is right half of the time. The ceilings of Section~\ref{sec:6.7} hold for every decoder. They are computed by enumerating the rows of every rule and choosing, for each folded context, the most probable answer (\texttt{analysis/\allowbreak{}fold\_\allowbreak{}ceilings.py}); for Arithmetic, the frequencies of the rows are taken from the data.
+\textbf{Folded values (Section~\ref{sec:6.7}).} This version of the facet model assigns the same input code to the values $v$ and $10 - v$, as if the value axis were folded in the middle (I-RAVEN-X, rows of three, values from 0 to 10, one seed). A puzzle and its reflection then have identical inputs but different answers. If both occur equally often, the model can be correct on only half of them. Arithmetic is affected as well, although the reflection of a sum is not a sum: the rows $0 + 3 = 3$ and $0 + 7 = 7$ have the same folded inputs. The ceilings lie above one half, because the value 5 is its own reflection and because some reflections never occur. The value 10, for example, is generated only under Distribute.
+
+We computed the ceilings by enumerating the rows of every rule and choosing, for each folded context, the most probable answer (\texttt{analysis/\allowbreak{}fold\_\allowbreak{}ceilings.py}); for Arithmetic, the frequencies of the rows are taken from the data. They are 60.0\% for Constant, 74.1\% for Progression, 54.5\% for Distribute and 68.6\% for Arithmetic. Averaged over the rules, this is 62.9\% for type, which never follows Arithmetic, and 64.3\% for size and colour. The ceilings that we recorded before training were 54–56\% for the first three rules and none for Arithmetic. That count was incorrect, and the values given here replace it.
+
+\begin{center}\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}YYY@{}}
+\toprule
+ & 600 training puzzles & 6,000 training puzzles \\
+\midrule
+Facet model, matched & 95.1\% & 99.2\% \\
+Folded values, matched (exact) & 39.7\% (14.0\%) & 46.6\% (13.4\%) \\
+Folded values, individual attributes, exact (type / size / colour) & 57\% / 52\% / 49\% & 52\% / 53\% / 50\% \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The ceilings are respected, and ten times more data yield no improvement in the exact values. All three attributes remain 6 to 15 points below their ceilings, so another factor limits the model as well, which we did not identify.
+
+The values for individual attributes are obtained with a decoder that rounds each bit independently. Our standard decoder adds up the bits and rounds, which is much less accurate here, with 14.3\% of the complete panels on the test split. The reason is the training objective. The squared error is smallest at the average of the possible answers~\cite[Theorem 4.8]{wang2023general}, and for the equally likely answers $v$ and $10 - v$ this average is 5. The ceilings hold for every decoder.
 
 \section{Details for Chapter~\ref{ch:7}}\label{sec:G.5}
 

@@ -6,7 +6,7 @@ Chapter~\ref{ch:5} compared complete models that differ in many respects. This c
 \item \textbf{A data symmetry saves training examples} by a factor that can be counted beforehand. The gain is large in the low-data regime and vanishes with sufficient data (Section~\ref{sec:6.2}).
 \item \textbf{In distribution, weight sharing is sufficient.} A model with shared weights but without an exact symmetry performs as well as an equivariant one, because it learns the symmetry from the data (Section~\ref{sec:6.3}).
 \item \textbf{Out of distribution, the symmetry has to be exact.} Where the training data do not exhibit the symmetry, only a built-in one prevents errors and shortcuts (Sections~\ref{sec:6.4} to \ref{sec:6.6}).
-\item \textbf{An incorrect symmetry can be harmless or fatal.} If it affects only puzzles that never occur, it costs additional data at most. If it contradicts the labels, it imposes a ceiling on accuracy (Section~\ref{sec:6.7}).
+\item \textbf{An incorrect symmetry can be harmless or fatal.} If it affects only puzzles that never occur, it costs additional data at most. If it contradicts the labels, it imposes a ceiling on accuracy (Section~\ref{sec:6.7} and Chapter~\ref{ch:7}).
 \end{enumerate}
 
 Unless stated otherwise, results refer to unseen puzzles, and values without ± come from a single seed. The same models were later evaluated once on test puzzles, with consistent results (Appendix~\ref{sec:D.6}).
@@ -231,9 +231,9 @@ The prediction was confirmed. Column roles increase matched accuracy by \textbf{
 
 \section{What a wrong symmetry costs}\label{sec:6.7}
 
-Chapter~\ref{ch:3} distinguishes two kinds of incorrect symmetry. We built one of each into the facet model, on I-RAVEN-X with rows of three and values from 0 to 10, and recorded our predictions before training.
+Chapter~\ref{ch:3} distinguishes two kinds of incorrect symmetry. The first is tested here with the facet model, on I-RAVEN-X with rows of three and values from 0 to 10. We recorded our prediction before training.
 
-\textbf{An incorrect symmetry that is never contradicted.} The first model identifies columns 1 and 2 and therefore cannot distinguish the row $(a, b, c)$ from $(b, a, c)$. This is incorrect for Progression, which has a direction. But the exchanged rows never occur in the data, so the model is never forced to assign one answer to two different cases. Subtraction, $c = a - b$, also becomes harder, because the model cannot tell minuend and subtrahend apart. The answer remains determined nevertheless: the generator permits no negative values, so the smaller operand is always subtracted from the larger. \emph{We predicted no ceiling, and at most an increased demand for data.}
+\textbf{An incorrect symmetry that is never contradicted.} The model identifies columns 1 and 2 and therefore cannot distinguish the row $(a, b, c)$ from $(b, a, c)$. This is incorrect for Progression, which has a direction. But the exchanged rows never occur in the data, so the model is never forced to assign one answer to two different cases. Subtraction, $c = a - b$, also becomes harder, because the model cannot tell minuend and subtrahend apart. The answer remains determined nevertheless: the generator permits no negative values, so the smaller operand is always subtracted from the larger. \emph{We predicted no ceiling, and at most an increased demand for data.}
 
 \begin{center}\scriptsize\setlength{\tabcolsep}{3pt}
 \begin{tabularx}{\linewidth}{@{}YYY@{}}
@@ -248,23 +248,7 @@ Columns 1 and 2 identified & 99.6 / \textbf{100.0} / 96.3 / 89.9 & 99.6 / 99.5 /
 
 This was confirmed. With 6,000 puzzles, the model still reaches 98.6\% matched accuracy and solves every Progression. With 600 puzzles, its accuracy on Arithmetic is 13.8 points lower, and the loss is due entirely to subtraction, which drops from 80.8\% to 47.3\%. On addition, for which the symmetry is valid, accuracy even increases slightly (from 70.2\% to 73.5\%), as it does on Distribute.
 
-\textbf{A symmetry that contradicts the labels.} The second model assigns the same input code to the values $v$ and $10 - v$, as if the value axis were folded in the middle. A puzzle and its reflection then have identical inputs but different answers. If both occur equally often, the model can be correct on only half of them. Arithmetic is affected as well, although the reflection of a sum is not a sum: the rows $0 + 3 = 3$ and $0 + 7 = 7$ have the same folded inputs. The ceilings lie above one half, because the value 5 is its own reflection and because some reflections never occur. The value 10, for example, is generated only under Distribute. An exact enumeration yields ceilings of \textbf{60.0\%} for Constant, \textbf{74.1\%} for Progression, \textbf{54.5\%} for Distribute and \textbf{68.6\%} for Arithmetic. Averaged over the rules, this is 62.9\% for type, which never follows Arithmetic, and 64.3\% for size and colour. (The ceilings that we recorded before training were 54–56\% for the first three rules and none for Arithmetic. That count was incorrect, and the values given here replace it.)
-
-\begin{center}\scriptsize\setlength{\tabcolsep}{3pt}
-\begin{tabularx}{\linewidth}{@{}YYY@{}}
-\toprule
- & 600 training puzzles & 6,000 training puzzles \\
-\midrule
-Facet model, matched & 95.1\% & 99.2\% \\
-Folded values, matched (exact) & 39.7\% (14.0\%) & 46.6\% (13.4\%) \\
-Folded values, individual attributes, exact (type / size / colour) & 57\% / 52\% / 49\% & 52\% / 53\% / 50\% \\
-\bottomrule
-\end{tabularx}
-\end{center}
-
-The ceilings are respected, and ten times more data yield no improvement. All three attributes remain 6 to 15 points below their ceilings, so another factor limits the model as well, which we did not identify.
-
-The values for individual attributes are obtained with a decoder that rounds each bit independently. With our standard decoder, accuracy is much lower, 14.3\% of the complete panels on the test split. The reason is the training objective: if two answers are equally likely, the squared error is minimised by their mean, and the mean of $v$ and $10 - v$ is 5. Appendix~\ref{sec:G.4} gives the details.
+\textbf{An incorrect symmetry that contradicts the labels.} The second kind forces the model to answer some puzzles incorrectly, no matter how much data it has. Chapter~\ref{ch:7} studies this case in detail, with the shift of all values and the rule of addition. A further experiment, in which a value $v$ and its reflection $10 - v$ are treated alike, is described in Appendix~\ref{sec:G.4}: exact accuracy stays below the computed ceilings, and ten times more data do not improve it.
 
 \section{Summary}\label{sec:6.8}
 
@@ -277,9 +261,9 @@ Data symmetry & Saves data by a countable factor; no gain with sufficient data &
 Weights shared, symmetry not exact & No loss in distribution, a large loss out of distribution & Within ±1.4 points in distribution. On an unseen combination of rule and attribute, exact size 61.8 ± 6.8\% against 88.6 ± 1.0\% for the facet model and 35.4 ± 8.5\% against 84.7 ± 0.6\% for the GNN; matched, 6 and 11 points lower \\
 Out of support, transformed puzzles valid & No harm; excludes shortcuts; can improve accuracy & Content-based gates are unaffected by exchanged rows (93.7\%), one gate per panel drops from 97.7\% to about 60\%. Column roles raise exact accuracy on Arithmetic from 20.9\% to 36.0\% on the test split \\
 Out of support, transformed puzzles invalid & No ceiling, possibly more data required & Columns 1 and 2 identified: 98.6\% matched at 6,000 puzzles, 3.0 points lower at 600 \\
-Conflicting & A ceiling independent of the amount of data & Folded values: 49–57\% exact per attribute at 600 puzzles, 50–53\% at 6,000 (ceilings 62.9\% on type, 64.3\% on size and colour) \\
+Conflicting & A ceiling independent of the amount of data & Chapter~\ref{ch:7}: the sum stays below its ceiling of 7.9\%, and the facet model with unnamed values reaches 10.3\% exact on Arithmetic instead of 39.6\% \\
 \bottomrule
 \end{tabularx}
 \end{center}
 
-The hypotheses derived from Chapter~\ref{ch:3} are confirmed on the benchmark, with one reservation: the models with folded values remain clearly below their ceilings. The next chapter examines the first and the last row of the table more closely. It keeps the model fixed, varies only the rule, and compares exact numerical predictions.
+The hypotheses derived from Chapter~\ref{ch:3} are confirmed on the benchmark. The next chapter examines the first and the last row of the table more closely. It keeps the model fixed, varies only the rule, and compares exact numerical predictions.
