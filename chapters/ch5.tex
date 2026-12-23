@@ -126,7 +126,7 @@ The current model does not support joint training with the recognizer. Its layer
 
 \section{How much data each model needs}\label{sec:5.4}
 
-The central question of this chapter is how much training data each model requires. We trained all models from scratch on the first 300, 1,000 or 3,000 puzzles per layout and evaluated them on the 7,000 unseen puzzles. For the PyTorch models, the number of epochs is scaled inversely with the size of the training set, so that all runs perform the same number of gradient updates. The facet model performs fewer updates on small training sets, which, if anything, is to its disadvantage. In the end-to-end setting, the recognizer is trained on the same reduced set of puzzles.
+The central question of this chapter is how much training data each model requires. We trained all models from scratch on the first 300, 1,000 or 3,000 puzzles per layout and evaluated them on the 7,000 unseen puzzles. For the PyTorch models, the number of epochs is scaled inversely with the size of the training set, so that all runs perform the same number of gradient updates. The facet model performs fewer updates on small training sets, which, if anything, is to its disadvantage. In the end-to-end setting, the recognizer is trained on the same reduced set of puzzles. Figure~\ref{fig:iraven_learning_curve} shows the learning curves.
 
 \begin{center}\setlength{\tabcolsep}{3pt}
 \resizebox{\linewidth}{!}{%
@@ -184,7 +184,13 @@ Training puzzles per layout & MLP & Per-attribute MLP & GNN A \\
 \end{tabular}
 \end{center}
 
-The answer is no. With 300 puzzles, the per-attribute MLP reaches 56.2 ± 0.3\%, 31 points more than the MLP without factorisation, but still 29 points less than GNN A. The difference narrows to 5 points with 3,000 puzzles and to less than one point on the full training set. Factorisation thus explains roughly half of the low-data advantage of the attribute-level GNN over the plain MLP. The other half cannot be attributed to the graph alone, because the per-attribute MLP also differs in a second respect: it uses separate networks for every layout, component and attribute, whereas the GNN shares its weights across all of them.
+The answer is no. With 300 puzzles, the per-attribute MLP reaches 56.2 ± 0.3\%, 31 points more than the MLP without factorisation, but still 29 points less than GNN A. The difference narrows to 5 points with 3,000 puzzles and to less than one point on the full training set. Factorisation thus explains roughly half of the low-data advantage of the attribute-level GNN over the plain MLP. The other half cannot be attributed to the graph alone, because the per-attribute MLP also differs in a second respect: it uses separate networks for every layout, component and attribute, whereas the GNN shares its weights across all of them. Figure~\ref{fig:what_closes_gap} summarises the comparison.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/what_closes_gap}
+\caption[{Matched accuracy with 300 training puzzles per layout}]{Matched accuracy with 300 training puzzles per layout. Accuracy rises sharply once the attributes are kept apart. Neighbouring models can differ in more than one respect (see the text). Error bars show one standard deviation over three seeds; the ViT and the Transformer behind the recognizer have a single seed.}\label{fig:what_closes_gap}
+\end{figure}
 
 \textbf{The role of symmetry.} On this benchmark, exact symmetry adds little once the weights are shared. GNN B, whose symmetries are exact, exceeds GNN A by 1.3 points with 300 puzzles and by 0.6 points on the test split (95.8 ± 1.1\% against 95.2 ± 0.6\%), and both differences are within the variation between seeds. This does not mean that the symmetries are unimportant. I-RAVEN exhibits them so clearly in the training data that a model with shared weights can learn them. Chapter~\ref{ch:6} examines situations in which this is not possible: combinations of rule and attribute that never occur in training, and puzzles that the generator never produces.
 

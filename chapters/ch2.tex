@@ -30,7 +30,13 @@ Distribute Three & Every row contains the same three values, in a different orde
 \end{tabularx}
 \end{center}
 
-The orientation of the objects is sampled at random and serves as a distractor.
+The orientation of the objects is sampled at random and serves as a distractor. Figure~\ref{fig:layouts_rules} shows the layouts and the rules.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/layouts_rules}
+\caption[{The seven layouts and the four rules}]{The seven layouts and the four rules. Top: one panel from every layout of I-RAVEN. Bottom: one example per rule, showing only the attribute that the rule governs.}\label{fig:layouts_rules}
+\end{figure}
 
 \textbf{I-RAVEN.} RAVEN generates each of its seven incorrect candidates by modifying a single attribute of the correct answer. The answer can therefore be recovered by a majority vote over the candidates, without the context. \citet{hu2021stratified} identified this flaw and introduced I-RAVEN (``Impartial RAVEN''), which modifies attributes in a balanced way, so that the candidates alone are uninformative. We confirmed both properties with a classifier restricted to the candidates, which scores 90–100\% on RAVEN and at chance level (12.5\%) on I-RAVEN. We use the standard version of I-RAVEN, with 10,000 puzzles for each of the seven layouts. Figure~\ref{fig:iraven_puzzle} shows an example.
 

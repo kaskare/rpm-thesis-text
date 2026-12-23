@@ -60,7 +60,7 @@ The counts of Section~\ref{sec:3.6} yield three predictions.
 
 \section{One symmetry, opposite effects}\label{sec:7.4}
 
-The following table contains the central result of this chapter. The model selection criterion, the highest exact accuracy on the selection puzzles, was fixed before the runs.
+The following table contains the central result of this chapter, which Figure~\ref{fig:twins_sum_midpoint} shows for all training set sizes. The model selection criterion, the highest exact accuracy on the selection puzzles, was fixed before the runs.
 
 \begin{center}\footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabularx}{\linewidth}{@{}YYY@{}}
@@ -121,7 +121,13 @@ Shared model on midpoint, seeds 1 / 2 / 3 & Step observed in training & New step
 \end{tabularx}
 \end{center}
 
-Zero out of 101, on all three seeds. Every offset has an independent weight vector, and training never updated those that a new step would require.
+Zero out of 101, on all three seeds. Every offset has an independent weight vector, and training never updated those that a new step would require. Figure~\ref{fig:rows_answered} shows the individual rows.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/rows_answered}
+\caption[{Which midpoint rows the trained models answer after 100 puzzles}]{Which midpoint rows the trained models answer after 100 puzzles. Every point is an unseen question $(a, b)$ and counts as correct if at least two of three seeds answer it. Left: the shared model answers rows whose step was observed in training (light diagonals) and none with a new step (crosses). Right: the per-value model answers hardly any pair that did not occur in training.}\label{fig:rows_answered}
+\end{figure}
 
 A single example is usually sufficient to learn an orbit. The next table groups the unseen rows by the number of training rows in their orbit, pooled over the three seeds:
 
@@ -228,7 +234,7 @@ Values are real numbers and the rule is linear & None across puzzles & – & \te
 \end{tabularx}
 \end{center}
 
-For the \textbf{sum}, the order differs, because not every assumption is valid:
+For the \textbf{sum}, the order differs, because not every assumption is valid (Figure~\ref{fig:ladder_of_priors} compares both rules):
 
 \begin{center}\scriptsize\setlength{\tabcolsep}{3pt}
 \begin{tabularx}{\linewidth}{@{}YYlY@{}}
@@ -288,7 +294,13 @@ With: exact on all four rules (\emph{predicted}) & 100\% & \textbf{100\%} (\emph
 \end{tabularx}
 \end{center}
 
-All predictions were confirmed except one: without addition facts, Arithmetic with values up to 1,000 reached 0.6\%, below the predicted 1–5\%. With the facts for the larger range, the model generalises to values twenty times larger with almost no loss, whereas a model with thermometer codes cannot be applied to them at all, because it has no parameters for values above 50. The cost is memory, with about 53 GB and four hours for the evaluation of one model on values up to 1,000.
+All predictions were confirmed except one: without addition facts, Arithmetic with values up to 1,000 reached 0.6\%, below the predicted 1–5\%. With the facts for the larger range, the model generalises to values twenty times larger with almost no loss, whereas a model with thermometer codes cannot be applied to them at all, because it has no parameters for values above 50. Figure~\ref{fig:value_tiles} summarises the comparison by rule. The cost is memory, with about 53 GB and four hours for the evaluation of one model on values up to 1,000.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/value_tiles}
+\caption[{Exact accuracy (\%) by rule for three representations of the values, on rows of ten}]{Exact accuracy (\%) by rule for three representations of the values, on rows of ten. All models were trained on values from 0 to 50 (means over three seeds). Unnamed values solve the three rules that are preserved by shifts, on any range, and fail on Arithmetic, until addition facts are supplied.}\label{fig:value_tiles}
+\end{figure}
 
 \section{What this chapter shows}\label{sec:7.10}
 

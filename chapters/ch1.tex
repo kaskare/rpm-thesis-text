@@ -27,7 +27,13 @@ In practice, however, such priors are usually chosen heuristically and judged po
 
 This thesis asks one question: \textbf{what is a built-in symmetry worth to a relational neural model, and can its benefit or its cost be predicted before training?}
 
-A small example illustrates both sides. Suppose that a model has learned to complete the row 3, 4 with 5, because sizes increase by one. If it operates only on the \emph{differences} between values, it also completes 13, 14 with 15, without any further training: one example covers every row with the same step. Now suppose that the rule is addition, so that 3, 4 is completed with 7. The same model completes 13, 14 with 17, since it again adds three to the last value, whereas the correct answer is 27. The assumption that saved data on the first rule makes the second rule impossible to learn. In terms of learning theory, this is the trade-off between estimation and approximation error. A built-in symmetry restricts the hypothesis class and thereby reduces the estimation error, but if the rule violates the symmetry, it introduces an approximation error that no amount of data can remove. Our aim is to compute both effects in advance.
+A small example illustrates both sides. Suppose that a model has learned to complete the row 3, 4 with 5, because sizes increase by one. If it operates only on the \emph{differences} between values, it also completes 13, 14 with 15, without any further training: one example covers every row with the same step. Now suppose that the rule is addition, so that 3, 4 is completed with 7. The same model completes 13, 14 with 17, since it again adds three to the last value, whereas the correct answer is 27. The assumption that saved data on the first rule makes the second rule impossible to learn. In terms of learning theory, this is the trade-off between estimation and approximation error. A built-in symmetry restricts the hypothesis class and thereby reduces the estimation error, but if the rule violates the symmetry, it introduces an approximation error that no amount of data can remove. Our aim is to compute both effects in advance. Figure~\ref{fig:one_assumption} shows the two cases.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/one_assumption}
+\caption[{One assumption, two rules}]{One assumption, two rules. The model operates only on differences between values. If the size grows by one, the single example 3, 4, 5 also covers the row 13, 14. If the third number is the sum of the first two, the same assumption leads to 17 instead of 27, and further examples do not help.}\label{fig:one_assumption}
+\end{figure}
 
 Procedural puzzles are well suited to this question, because their generative process is fully known and every symmetry can be verified on the data. Four examples recur throughout the thesis:
 

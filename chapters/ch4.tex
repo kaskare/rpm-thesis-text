@@ -4,7 +4,13 @@ This chapter defines the prediction task and its evaluation (Section~\ref{sec:4.
 
 \section{What the models predict, and how we score it}\label{sec:4.1}
 
-Most neural solvers for these puzzles are discriminative: they receive the eight candidates together with the context and are trained to classify the correct one. Our models are \textbf{generative}. They receive only the eight context panels and predict a representation of the missing panel. The candidates do not enter the training objective and are used only at evaluation time, when the nearest one is selected. This excludes the shortcut of Section~\ref{sec:1.1} by construction.
+Most neural solvers for these puzzles are discriminative: they receive the eight candidates together with the context and are trained to classify the correct one. Our models are \textbf{generative}. They receive only the eight context panels and predict a representation of the missing panel. The candidates do not enter the training objective and are used only at evaluation time, when the nearest one is selected. This excludes the shortcut of Section~\ref{sec:1.1} by construction. Figure~\ref{fig:pipeline} gives an overview of the system.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/pipeline}
+\caption[{From the context to the answer, for the puzzle of Figure~\ref{fig:iraven_puzzle}}]{From the context to the answer, for the puzzle of Figure~\ref{fig:iraven_puzzle}. The recognizer, or the labels of the dataset, provide the objects of every panel. The facet model predicts the representation of the missing panel, for which the figure shows the correct values: thermometer codes for type, size, colour and number, and one bit per position. The candidates are used only to select the nearest one.}\label{fig:pipeline}
+\end{figure}
 
 \textbf{Panel representation.} Each component of a panel is encoded as a vector with one block per attribute. Values are represented by a \emph{thermometer code}, in which the value $v$ sets the first $v$ bits to 1 and the remaining bits to 0, so that nearby values have similar codes. If a component contains several objects, the codes of their types, sizes and colours are averaged. The number of objects has a thermometer code of its own, and 22 additional bits indicate the occupied positions, one for each position that occurs in the seven layouts of I-RAVEN. This yields 62 dimensions per component. In I-RAVEN-X every panel contains a single object, so only the three attribute codes remain, with one bit per possible value.
 
@@ -163,7 +169,13 @@ Model & Input & Built-in structure \\
 \end{tabularx}
 \end{center}
 
-\textbf{What the comparisons isolate.} The graph-based baselines form a sequence in which consecutive models differ in one respect. From the Object GNN to Attribute GNN A, the nodes change from objects to individual attributes. From GNN A to GNN B, the symmetries become exact, while the weights are shared in both. From GNN B to the facet model, the framework changes. The Recognizer + Transformer baseline receives the same object-level supervision as our end-to-end system but has no relational structure, and thus isolates the effect of the supervision.
+\textbf{What the comparisons isolate.} The graph-based baselines form a sequence in which consecutive models differ in one respect. From the Object GNN to Attribute GNN A, the nodes change from objects to individual attributes. From GNN A to GNN B, the symmetries become exact, while the weights are shared in both. From GNN B to the facet model, the framework changes. The Recognizer + Transformer baseline receives the same object-level supervision as our end-to-end system but has no relational structure, and thus isolates the effect of the supervision. Figure~\ref{fig:what_is_a_node} shows the decisive difference between the first three models.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/what_is_a_node}
+\caption[{What a node represents}]{What a node represents. The MLP receives a panel as part of a single vector, the Object GNN has one node per object, and Attribute GNN A has one node per object and attribute, as the facet model does. The bars show matched accuracy on unseen puzzles after training on 300 and on 6,000 puzzles per layout (Section~\ref{sec:5.4}).}\label{fig:what_is_a_node}
+\end{figure}
 
 \textbf{Tuning and reference solvers.} For the baselines trained on labels, dropout and weight decay were selected from a grid of 40 runs with the MLP and the Object GNN. The ViT models use common settings for training from scratch. As an upper reference, we include two solvers that are given the rules and choose among the candidates: a template with 41 weights that encodes RAVEN's four rules, and a deterministic program without learnable parameters.
 
