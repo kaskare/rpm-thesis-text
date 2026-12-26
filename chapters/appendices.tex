@@ -688,6 +688,7 @@ Rebuilt Learn-VRF per-attribute MLP (Section~\ref{sec:5.1}) & \texttt{core/\allo
 No-pooling row recursion \texttt{v1}–\texttt{v4} (Appendix~\ref{sec:E.2}) & \texttt{core/\allowbreak{}pynl/\allowbreak{}row\_\allowbreak{}recursion.py}, \texttt{row\_\allowbreak{}recursion\_\allowbreak{}v2.py}, \texttt{facet\_\allowbreak{}axis\_\allowbreak{}free.py}, \texttt{facet\_\allowbreak{}recursion.py}, \texttt{facet\_\allowbreak{}recursion\_\allowbreak{}v4.py} & \texttt{jobs/\allowbreak{}pynl/\allowbreak{}submit\_\allowbreak{}row\_\allowbreak{}recursion*.sh}, \texttt{submit\_\allowbreak{}facet\_\allowbreak{}axis\_\allowbreak{}free.sh}, \texttt{submit\_\allowbreak{}facet\_\allowbreak{}recursion*.sh} \\
 GNN B on puzzles with Arithmetic only (Section~\ref{sec:5.7}, Appendix~\ref{sec:G.3}) & \texttt{data\_\allowbreak{}prep/\allowbreak{}arith\_\allowbreak{}big\_\allowbreak{}data.py}, \texttt{core/\allowbreak{}baselines/\allowbreak{}train\_\allowbreak{}baseline.py} & \texttt{jobs/\allowbreak{}baselines/\allowbreak{}submit\_\allowbreak{}grok\_\allowbreak{}small.sh} \\
 I-RAVEN-Weave, first results (Appendix~\ref{sec:H.4}) & \texttt{core/\allowbreak{}baselines/\allowbreak{}train\_\allowbreak{}iq\_\allowbreak{}v2.py}, \texttt{train\_\allowbreak{}vision\_\allowbreak{}v2.py}, \texttt{core/\allowbreak{}frontend/\allowbreak{}train\_\allowbreak{}slot\_\allowbreak{}vit\_\allowbreak{}v2.py}, \texttt{analysis/\allowbreak{}rule\_\allowbreak{}solver\_\allowbreak{}iq\_\allowbreak{}v2\_\allowbreak{}1.py}, \texttt{summarize\_\allowbreak{}iq\_\allowbreak{}v2\_\allowbreak{}runs.py} & \texttt{jobs/\allowbreak{}baselines/\allowbreak{}submit\_\allowbreak{}iq\_\allowbreak{}v2\_\allowbreak{}track1.sh}, \texttt{submit\_\allowbreak{}iq\_\allowbreak{}v2\_\allowbreak{}track2\_\allowbreak{}vision.sh}, \texttt{jobs/\allowbreak{}frontend/\allowbreak{}submit\_\allowbreak{}iq\_\allowbreak{}v2\_\allowbreak{}track3\_\allowbreak{}e2e.sh}, \texttt{submit\_\allowbreak{}iq\_\allowbreak{}rule\_\allowbreak{}solver.sh} \\
+I-RAVEN-Weave, object models (Appendix~\ref{sec:H.5}, Figure~\ref{fig:object_models}) & \texttt{data\_\allowbreak{}prep/\allowbreak{}extend\_\allowbreak{}iraven\_\allowbreak{}iq\_\allowbreak{}v2\_\allowbreak{}1.py}, \texttt{find\_regions.py}, \texttt{core/\allowbreak{}baselines/\allowbreak{}gaze.py}, \texttt{analysis/\allowbreak{}gaze\_\allowbreak{}ensemble.py}, \texttt{gaze\_figure.py} & \texttt{jobs/\allowbreak{}baselines/\allowbreak{}submit\_\allowbreak{}extend\_\allowbreak{}iraven\_\allowbreak{}iq\_\allowbreak{}v2\_\allowbreak{}1.sh}, \texttt{submit\_gaze.sh} \\
 I-RAVEN-Weave dataset (Appendix~\ref{app:H}; \texttt{iraven\_iq\_v2\_1} in the code) & \texttt{data\_\allowbreak{}prep/\allowbreak{}generate\_\allowbreak{}iraven\_\allowbreak{}iq\_\allowbreak{}v2\_\allowbreak{}1.py}, \texttt{render\_\allowbreak{}iraven\_\allowbreak{}iq\_\allowbreak{}v2.py}, \texttt{analysis/\allowbreak{}verify\_\allowbreak{}iraven\_\allowbreak{}iq\_\allowbreak{}v2.py}, \texttt{iq\_\allowbreak{}v2\_\allowbreak{}shortcuts.py}, \texttt{weave\_figure.py} & \texttt{jobs/\allowbreak{}baselines/\allowbreak{}submit\_\allowbreak{}build\_\allowbreak{}iraven\_\allowbreak{}iq\_\allowbreak{}v2\_\allowbreak{}1.sh} \\
 Pre-training sanity checks \& notebooks & \texttt{analysis/\allowbreak{}sanity\_\allowbreak{}checks.py}, \texttt{notebooks/*.ipynb} & Direct CLI; \texttt{jobs/\allowbreak{}pynl/\allowbreak{}submit\_\allowbreak{}notebook.sh} \\
 \bottomrule
@@ -1055,3 +1056,46 @@ Set operations & 59.8\% & \textbf{75.1\%} \\
 The version with separate attributes is behind on coupled rules, in which one attribute controls another, and on moving objects. The assumption that attributes can be treated separately is thus subject to the same trade-off as the symmetries in the main text: it saves data where it holds and costs accuracy where it does not.
 
 \textbf{Limits.} We had recorded predictions for these runs, and two of them were not met. The version with mixed attributes and built-in transposition was expected to reach at least 75\% matched (71.8\%) and 40\% exact (31.9\%), and the ResNet was expected to stay below 50\% on rules for the whole matrix, where it reached 84.0\%. The scores should also be read against the 57.8\% that a classifier without any knowledge of the rules reaches on a part of the puzzles (Section H.3). None of the learned solvers generates the complete panel exactly in more than 36.3\% of the puzzles.
+
+\section{Reading objects instead of fixed squares}\label{sec:H.5}
+
+Most learned solvers of Section H.4 read attribute values. This section starts from the images and examines how much depends on the way in which a picture is divided. A ViT divides the matrix into equal squares, regardless of what they show. The alternative is one region per object, as in object detectors~\cite{girshick2014rich}. We compare three models (Figure~\ref{fig:object_models}). As in the main text, all of them predict the representation of the missing panel, and the nearest candidate is their answer.
+
+\begin{itemize}
+\item \textbf{ViT.} The ViT with width 224 from Chapter~\ref{ch:5} (3.8 million weights). It processes the matrix as 225 squares of $16 \times 16$ pixels, all at once.
+\item \textbf{Object model, all at once} (5.1 million weights). A program without learned parts draws a box around every object. Each object is cut out, scaled to $32 \times 32$ pixels and encoded by a small CNN; its position and true size are added as numbers. A second CNN encodes every panel as a whole. A Transformer with six layers, like that of the ViT, then processes all objects and panels at once.
+\item \textbf{Object model, in order} (3.5 million weights). The same objects and panels, but the model looks at one panel at a time, row by row. It adds a note to its memory after every look and compares its notes before the next one. It reads the puzzle twice, with 16 looks in total. Models that look at an image in steps have been studied on simpler visual tasks~\cite{vaishnav2023gamr}.
+\end{itemize}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/object_models}
+\caption[{One puzzle of I-RAVEN-Weave as three models receive it, with their predictions}]{One puzzle of I-RAVEN-Weave as three models receive it, with their predictions. In every row, the third panel has an object wherever one of the first two has one, each type occurs once, the colour becomes lighter in equal steps, and size, angle and mirror image are constant. The ViT receives 225 equal squares, so that every object is spread over two to nine of them. The object models receive every object (orange) and every panel (blue). Predicted attribute values that are off by 0.5 or more are printed in red. In the last row, the numbers below a panel state which candidate the model would choose if it had to answer after this look, in the first and in the second reading, and the share of all validation puzzles that it would solve at this point. The puzzle was selected by hand and is not representative: the ViT fails on it, and both object models solve it.}\label{fig:object_models}
+\end{figure}
+
+All three models were trained on 12,000 puzzles per layout, four times as many as in Section H.4, produced by the same generator. The scores are from the 8,000 validation puzzles, which were not used for model selection; the object models have not been applied to the test split.
+
+\begin{center}\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}YlYYY@{}}
+\toprule
+Matched accuracy (validation) & ViT & Object model, all at once & Object model, in order & Average of both object models \\
+\midrule
+All puzzles & 51.2\% & 82.0\% & 80.5\% & \textbf{83.7\%} \\
+Single direction & 50.6\% & 78.7\% & 85.9\% & \textbf{87.2\%} \\
+Rows and columns & 38.5\% & 88.0\% & 88.3\% & \textbf{90.7\%} \\
+Joint & 54.2\% & 88.4\% & 87.2\% & \textbf{89.0\%} \\
+Whole matrix & 82.0\% & 99.4\% & 94.7\% & \textbf{99.8\%} \\
+Moving objects & 18.7\% & \textbf{45.3\%} & 35.8\% & 42.7\% \\
+Coupled & 59.9\% & 91.8\% & 90.6\% & \textbf{92.6\%} \\
+Set operations & 54.5\% & 82.3\% & 81.3\% & \textbf{83.6\%} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Both object models exceed the ViT on every rule type}, by about 30 points on average. The objects may not be the only reason, because these models also have a CNN and a view of every whole panel. A control with a CNN and all squares at once, but without objects and panel views, reached 34.2\% after 30 of 80 epochs, when the object model stood at 75.7\%. It was stopped there, so this comparison is preliminary.
+
+\textbf{A second reading helps.} The model that reads in order would solve 70.0\% of the puzzles if it answered after its first reading, and 80.5\% after the second.
+
+\textbf{What remains difficult.} The all-at-once model solves fewer than half of the puzzles with moving objects. Among the set operations, it solves 96.1\% of the puzzles with a union and 92.7\% of those with an intersection, but only 58.2\% of those with a symmetric difference.
+
+\textbf{Limits.} Each model was trained once. The object models are given an assumption that the ViT lacks, namely that a connected dark region is an object, and the program that finds the objects was adapted to these images: it separates the line drawings into single lines. As with the symmetries in the main text, the assumption helps because it holds for this data. It does not replace data: with 3,000 puzzles per layout, the all-at-once model reached 27.3\% (ViT: 14.0\%) in a run that was stopped after 100 of 150 epochs.
