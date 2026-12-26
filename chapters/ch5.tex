@@ -53,20 +53,21 @@ Our facet model, end to end & – & \textbf{96.8 ± 0.3} \\
 \end{tabularx}
 \end{center}
 
-\textbf{Solvers that operate on attributes.} The next table lists published solvers that reason over attribute values. They differ in their input, in the knowledge they are given, and in the layouts used for training. Most \emph{select} a candidate, whereas our models \emph{generate} the panel first.
+\textbf{Solvers that operate on attributes.} The next table lists published solvers that reason over attribute values. They differ in their input, in the knowledge they are given, and in the layouts used for training. SCL and GPT-3 \emph{select}: they read the candidates and choose one of them. The other solvers \emph{generate} the missing panel first, as our models do, and then choose the candidate that is closest to it.
 
 \begin{center}\scriptsize\setlength{\tabcolsep}{3pt}
 \begin{tabularx}{\linewidth}{@{}YYllYY@{}}
 \toprule
 I-RAVEN solver & Input and prior knowledge & Trained on & Inference & Test accuracy & Source \\
 \midrule
-PrAE~\cite{zhang2021abstract} & Images; rules given & $2 \times 2$ grid & Selection & 71.1 ± 2.1 & \citet{camposampiero2024towards}, Table 2 \\
-Learn-VRF~\cite{hersche2024probabilistic} & Ground-truth attributes & All layouts & Selection & 79.5 ± 4.3 & \citet{camposampiero2024towards}, Table 2 \\
+PrAE~\cite{zhang2021abstract} & Images; rules given & $2 \times 2$ grid & Generation & 71.1 ± 2.1 & \citet{camposampiero2024towards}, Table 2 \\
+Learn-VRF~\cite{hersche2024probabilistic} & Ground-truth attributes & All layouts & Generation & 84.1; repeated: 79.5 ± 4.3 & \citet{hersche2024probabilistic}, Table 2; \citet{camposampiero2024towards}, Table 2 \\
 SCL~\cite{wu2020scattering} & Images & All layouts & Selection & 84.3 ± 1.1 & \citet{camposampiero2024towards}, Table 2 \\
 GPT-3 & Attributes as text & No training & Selection & 86.5 & \citet{camposampiero2024towards}, Table 2 \\
-Per-attribute MLP~\cite{hersche2024probabilistic} & Ground-truth attributes & All layouts & Selection & 87.1 & \citet{camposampiero2024towards}, Table 2 \\
-NVSA~\cite{hersche2023neuro} & Images; rules given & All layouts & Selection & 88.1 ± 0.4 & \citet{camposampiero2024towards}, Table 2 \\
-ARLC, learned / programmed and trained & Ground-truth attributes & $2 \times 2$ grid & Selection & 92.4 ± 1.5 / 92.6 ± 0.2 & \citet{camposampiero2024towards}, Table 2 \\
+Per-attribute MLP~\cite{hersche2024probabilistic} & Ground-truth attributes & All layouts & Generation & 87.1 & \citet{camposampiero2024towards}, Table 2 \\
+NVSA~\cite{hersche2023neuro}, trained end to end & Images; rules given & All layouts & Generation & 88.1 ± 0.4 & \citet{hersche2023neuro}, Extended Table III \\
+NVSA, perception trained on attribute labels & Images; rules given & All layouts & Generation & 99.0 ± 0.3 & \citet{hersche2023neuro}, Extended Table III \\
+ARLC, learned / programmed and trained & Ground-truth attributes & $2 \times 2$ grid & Generation & 92.4 ± 1.5 / 92.6 ± 0.2 & \citet{camposampiero2024towards}, Table 2 \\
 Per-attribute MLP, rebuilt by us & Ground-truth attributes & All layouts & Generation & 94.6 ± 0.1 & Test split, 3 seeds \\
 \textbf{Facet model} & Labels & All layouts & Generation & \textbf{97.0 ± 0.3} & Test split, 3 seeds \\
 \textbf{Facet model, end to end} & Images, via \texttt{SlotViT} & All layouts & Generation & \textbf{96.8 ± 0.3} & Test split, 3 seeds \\
@@ -74,11 +75,13 @@ Per-attribute MLP, rebuilt by us & Ground-truth attributes & All layouts & Gener
 \end{tabularx}
 \end{center}
 
-Two entries require comment. ARLC is trained only on the $2 \times 2$ grid and then applied to the other six layouts, which is a harder setting than joint training on all seven.
+Three entries require comment. ARLC is trained only on the $2 \times 2$ grid and then applied to the other six layouts, which is a harder setting than joint training on all seven.
 
-The second is the per-attribute MLP. \citet{hersche2024probabilistic} report 87.1\% for an MLP, whereas ours reaches 73.0\%, and the reason for this gap is instructive. Our MLP receives the entire context as one vector. Theirs consists of separate MLPs, each restricted to the values of a single attribute. We rebuilt this setup with one network for every layout, component and attribute, 39 networks with 89.5 million parameters in total, and obtained 94.6 ± 0.1\% on our test split. Factoring the input by attribute thus improves accuracy by more than 20 points even without a graph, although these networks are also much larger. This corresponds to the first design choice of Section~\ref{sec:3.3}, implemented outside the network. The facet model performs the same factorisation within a single network with 335 times fewer parameters, and it is still 2.4 points more accurate overall and 5.7 points more accurate on the $3 \times 3$ grid (88.3\% against 82.6\% on unseen puzzles).
+The second is NVSA. With a perception network trained on attribute labels it reaches 99.0\%, more than the 96.8\% of our end-to-end system, whose recognizer is also trained on labelled objects. The two differ in what they are told about the rules: in NVSA all rules are programmed, whereas the facet model learns them. In this respect NVSA corresponds to our symbolic template (98.3\% from labels).
 
-For ten-column I-RAVEN-X, published solvers that select a candidate from ground-truth attributes report the following accuracies for values up to 50, 100 and 1,000: 95.0\%, 95.0\% and 90.6\% for the learned version of ARLC, 100.0\%, 100.0\% and 99.7\% for the version with programmed rules, and 82.2\%, 79.6\% and 76.6\% for GPT-4~\cite[Table 5]{hersche2024towards}. DeepSeek R1 reaches 84.0\% and 82.8\% on the two larger ranges~\cite[Table 1]{camposampiero2025iravenx}. Our own results on these puzzles follow in Sections~\ref{sec:5.7} and \ref{sec:7.9}.
+The third is the per-attribute MLP. \citet{hersche2024probabilistic} report 87.1\% for an MLP, whereas ours reaches 73.0\%, and the reason for this gap is instructive. Our MLP receives the entire context as one vector. Theirs consists of separate MLPs, each restricted to the values of a single attribute. We rebuilt this setup with one network for every layout, component and attribute, 39 networks with 89.5 million parameters in total, and obtained 94.6 ± 0.1\% on our test split. Factoring the input by attribute thus improves accuracy by more than 20 points even without a graph, although these networks are also much larger. This corresponds to the first design choice of Section~\ref{sec:3.3}, implemented outside the network. The facet model performs the same factorisation within a single network with 335 times fewer parameters, and it is still 2.4 points more accurate overall and 5.7 points more accurate on the $3 \times 3$ grid (88.3\% against 82.6\% on unseen puzzles).
+
+For ten-column I-RAVEN-X, published solvers that read ground-truth attributes report the following accuracies for values up to 50, 100 and 1,000: 95.0\%, 95.0\% and 90.6\% for the learned version of ARLC, 100.0\%, 100.0\% and 99.7\% for the version with programmed rules, and 82.2\%, 79.6\% and 76.6\% for GPT-4~\cite[Table 5]{hersche2024towards}. DeepSeek R1 reaches 84.0\% and 82.8\% on the two larger ranges~\cite[Table 1]{camposampiero2025iravenx}. Our own results on these puzzles follow in Sections~\ref{sec:5.7} and \ref{sec:7.9}.
 
 \section{Which layouts are hard}\label{sec:5.2}
 
