@@ -81,7 +81,7 @@ Both predictions hold, over three seeds and again on the test split. For the att
 \caption[{How much data a symmetry saves}]{How much data a symmetry saves. Matched accuracy on unseen puzzles against the size of the training set, for shared weights and for separate weights per component or attribute (at full width and with the same total number of weights). Without the symmetry, the model needs two times as many puzzles for components and two to three times as many for attributes, as counted before training. Error bars show one standard deviation over three seeds.}\label{fig:data_factor}
 \end{figure}
 
-\textbf{The effect is not specific to relational models.} We also built the exchange of rows 1 and 2 into the ViT. With 3,000 puzzles per layout, this improves the small ViT by \textbf{20.0 ± 10.1 points} (from 48.2 ± 5.2\% to 68.2 ± 5.7\%, three seeds) and the large one from 45.8\% to 62.0\%. With 6,000 puzzles, the large ViT no longer benefits (92.1\% against 93.4\%).
+\textbf{The effect is not specific to relational models.} We also built the exchange of rows 1 and 2 into the ViT. With 3,000 puzzles per layout, this improves the small ViT by \textbf{20.0 ± 10.1 points} (from 48.2 ± 5.2\% to 68.2 ± 5.7\%, three seeds) and the large one from 45.8\% to 62.0\%. With 6,000 puzzles, the large ViT no longer benefits (92.1\% against 93.4\%). The symmetry itself is not new in this field: SRAN~\cite{hu2021stratified} has it by construction (Section~\ref{sec:2.5}).
 
 \section{Shared weights or exact symmetry?}\label{sec:6.3}
 
