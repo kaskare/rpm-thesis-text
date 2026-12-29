@@ -688,7 +688,8 @@ Rebuilt Learn-VRF per-attribute MLP (Section~\ref{sec:5.1}) & \texttt{core/\allo
 No-pooling row recursion \texttt{v1}–\texttt{v4} (Appendix~\ref{sec:E.2}) & \texttt{core/\allowbreak{}pynl/\allowbreak{}row\_\allowbreak{}recursion.py}, \texttt{row\_\allowbreak{}recursion\_\allowbreak{}v2.py}, \texttt{facet\_\allowbreak{}axis\_\allowbreak{}free.py}, \texttt{facet\_\allowbreak{}recursion.py}, \texttt{facet\_\allowbreak{}recursion\_\allowbreak{}v4.py} & \texttt{jobs/\allowbreak{}pynl/\allowbreak{}submit\_\allowbreak{}row\_\allowbreak{}recursion*.sh}, \texttt{submit\_\allowbreak{}facet\_\allowbreak{}axis\_\allowbreak{}free.sh}, \texttt{submit\_\allowbreak{}facet\_\allowbreak{}recursion*.sh} \\
 GNN B on puzzles with Arithmetic only (Section~\ref{sec:5.7}, Appendix~\ref{sec:G.3}) & \texttt{data\_\allowbreak{}prep/\allowbreak{}arith\_\allowbreak{}big\_\allowbreak{}data.py}, \texttt{core/\allowbreak{}baselines/\allowbreak{}train\_\allowbreak{}baseline.py} & \texttt{jobs/\allowbreak{}baselines/\allowbreak{}submit\_\allowbreak{}grok\_\allowbreak{}small.sh} \\
 I-RAVEN-Weave, first results (Appendix~\ref{sec:H.4}) & \texttt{core/\allowbreak{}baselines/\allowbreak{}train\_\allowbreak{}iq\_\allowbreak{}v2.py}, \texttt{train\_\allowbreak{}vision\_\allowbreak{}v2.py}, \texttt{core/\allowbreak{}frontend/\allowbreak{}train\_\allowbreak{}slot\_\allowbreak{}vit\_\allowbreak{}v2.py}, \texttt{analysis/\allowbreak{}rule\_\allowbreak{}solver\_\allowbreak{}iq\_\allowbreak{}v2\_\allowbreak{}1.py}, \texttt{summarize\_\allowbreak{}iq\_\allowbreak{}v2\_\allowbreak{}runs.py} & \texttt{jobs/\allowbreak{}baselines/\allowbreak{}submit\_\allowbreak{}iq\_\allowbreak{}v2\_\allowbreak{}track1.sh}, \texttt{submit\_\allowbreak{}iq\_\allowbreak{}v2\_\allowbreak{}track2\_\allowbreak{}vision.sh}, \texttt{jobs/\allowbreak{}frontend/\allowbreak{}submit\_\allowbreak{}iq\_\allowbreak{}v2\_\allowbreak{}track3\_\allowbreak{}e2e.sh}, \texttt{submit\_\allowbreak{}iq\_\allowbreak{}rule\_\allowbreak{}solver.sh} \\
-I-RAVEN-Weave, object models (Appendix~\ref{sec:H.5}, Figure~\ref{fig:object_models}) & \texttt{data\_\allowbreak{}prep/\allowbreak{}extend\_\allowbreak{}iraven\_\allowbreak{}iq\_\allowbreak{}v2\_\allowbreak{}1.py}, \texttt{find\_regions.py}, \texttt{core/\allowbreak{}baselines/\allowbreak{}gaze.py}, \texttt{analysis/\allowbreak{}gaze\_\allowbreak{}ensemble.py}, \texttt{gaze\_figure.py} & \texttt{jobs/\allowbreak{}baselines/\allowbreak{}submit\_\allowbreak{}extend\_\allowbreak{}iraven\_\allowbreak{}iq\_\allowbreak{}v2\_\allowbreak{}1.sh}, \texttt{submit\_gaze.sh} \\
+I-RAVEN-Weave, object models (Appendix~\ref{sec:H.5}, Figure~\ref{fig:object_models}) & \texttt{data\_\allowbreak{}prep/\allowbreak{}extend\_\allowbreak{}iraven\_\allowbreak{}iq\_\allowbreak{}v2\_\allowbreak{}1.py}, \texttt{find\_regions.py}, \texttt{core/\allowbreak{}baselines/\allowbreak{}gaze.py}, \texttt{analysis/\allowbreak{}gaze\_\allowbreak{}ensemble.py}, \texttt{gaze\_hide.py}, \texttt{gaze\_figure.py} & \texttt{jobs/\allowbreak{}baselines/\allowbreak{}submit\_\allowbreak{}extend\_\allowbreak{}iraven\_\allowbreak{}iq\_\allowbreak{}v2\_\allowbreak{}1.sh}, \texttt{submit\_gaze.sh} \\
+I-RAVEN-Weave, rule inventor (Appendix~\ref{sec:H.6}) & \texttt{core/\allowbreak{}inventor/\allowbreak{}rule\_\allowbreak{}inventor.py}, \texttt{objects.py}, \texttt{weave.py}, \texttt{iraven.py}, \texttt{iraven\_seen.py}, \texttt{see.py}, \texttt{find\_features.py}, \texttt{read\_features.py}, \texttt{solve\_seen.py}, \texttt{analysis/\allowbreak{}inventor\_\allowbreak{}example.py} & \texttt{jobs/\allowbreak{}baselines/\allowbreak{}submit\_\allowbreak{}inventor\_\allowbreak{}vision.sh}; the others directly with \texttt{srun} \\
 I-RAVEN-Weave dataset (Appendix~\ref{app:H}; \texttt{iraven\_iq\_v2\_1} in the code) & \texttt{data\_\allowbreak{}prep/\allowbreak{}generate\_\allowbreak{}iraven\_\allowbreak{}iq\_\allowbreak{}v2\_\allowbreak{}1.py}, \texttt{render\_\allowbreak{}iraven\_\allowbreak{}iq\_\allowbreak{}v2.py}, \texttt{analysis/\allowbreak{}verify\_\allowbreak{}iraven\_\allowbreak{}iq\_\allowbreak{}v2.py}, \texttt{iq\_\allowbreak{}v2\_\allowbreak{}shortcuts.py}, \texttt{weave\_figure.py} & \texttt{jobs/\allowbreak{}baselines/\allowbreak{}submit\_\allowbreak{}build\_\allowbreak{}iraven\_\allowbreak{}iq\_\allowbreak{}v2\_\allowbreak{}1.sh} \\
 Pre-training sanity checks \& notebooks & \texttt{analysis/\allowbreak{}sanity\_\allowbreak{}checks.py}, \texttt{notebooks/*.ipynb} & Direct CLI; \texttt{jobs/\allowbreak{}pynl/\allowbreak{}submit\_\allowbreak{}notebook.sh} \\
 \bottomrule
@@ -942,7 +943,7 @@ The first descriptor adds $e_{p,q}(v)$ over all values of the ring. Since the su
 
 \chapter{The I-RAVEN-Weave dataset}\label{app:H}
 
-In all puzzles used in this thesis, the rules act along the rows (Section~\ref{sec:8.4}). I-RAVEN-Weave is a dataset that we constructed without this restriction. The name refers to its rules, which run through the matrix in several directions, like the threads of a fabric. This appendix describes the puzzles, their construction, the checks of the data, and first results. The conclusions of the main text do not depend on it.
+In all puzzles used in this thesis, the rules act along the rows (Section~\ref{sec:8.4}). I-RAVEN-Weave is a dataset that we constructed without this restriction. The name refers to its rules, which run through the matrix in several directions, like the threads of a fabric. This appendix describes the puzzles, their construction, the checks of the data, first results, and two further kinds of solvers: models that read objects from the images, and a program that creates its own rules. The conclusions of the main text do not depend on it.
 
 \section{The puzzles}\label{sec:H.1}
 
@@ -1094,8 +1095,119 @@ Set operations & 54.5\% & 82.3\% & 81.3\% & \textbf{83.6\%} \\
 
 \textbf{Both object models exceed the ViT on every rule type}, by about 30 points on average. The objects may not be the only reason, because these models also have a CNN and a view of every whole panel. A control with a CNN and all squares at once, but without objects and panel views, reached 34.2\% after 30 of 80 epochs, when the object model stood at 75.7\%. It was stopped there, so this comparison is preliminary.
 
+\textbf{Objects and panel views on I-RAVEN.} The object models differ from the ViT in three respects: a CNN encodes the image before the Transformer, its parts are objects, and a view of every whole panel is added. We separated these differences on I-RAVEN, with 3,000 training puzzles per layout and one run per model. In the versions without objects, the CNN reads every panel and passes on a regular grid of squares, 25 per panel for the model that reads all at once and 100 for the model that reads in order.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}YlllllY@{}}
+\toprule
+I-RAVEN, validation & Matched & Exact & $2 \times 2$ grid & $3 \times 3$ grid & In-out grid & Other four layouts \\
+\midrule
+ViT & 45.8\% & 4.5\% & 41.8\% & 37.1\% & 41.8\% & 50.0\% \\
+All at once, squares & 86.3\% & 47.9\% & 75.0\% & 67.6\% & 69.3\% & 98.1\% \\
+All at once, objects & 85.5\% & 55.3\% & 62.4\% & 61.0\% & 78.8\% & 99.1\% \\
+All at once, objects and panel views & \textbf{91.0\%} & \textbf{59.6\%} & \textbf{78.7\%} & \textbf{73.5\%} & \textbf{86.3\%} & \textbf{99.6\%} \\
+In order, squares & 88.6\% & 53.9\% & 74.3\% & 68.9\% & 79.8\% & 99.3\% \\
+In order, objects & 82.3\% & 52.9\% & 56.2\% & 51.4\% & 71.4\% & 99.3\% \\
+In order, objects and panel views & 89.9\% & 49.6\% & 77.0\% & 72.6\% & 83.9\% & 98.9\% \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{itemize}
+\item \emph{Most of the gain on I-RAVEN does not come from the objects.} The all-at-once model with squares has about as many weights as the ViT (3.6 million) and already reaches 86.3\%. The training schedules differ, however, and the ViT mainly needs more data: with 6,000 puzzles per layout, it reaches 93.4\% (Section~\ref{sec:5.4}), and the all-at-once model with objects and panel views 96.4\%.
+\item \emph{Overall, objects alone are not better than squares.} Both models with objects are worse in the $2 \times 2$ and $3 \times 3$ grids, where a panel contains several objects.
+\item \emph{Panel views compensate for this.} They add 5.5 points to the model that reads all at once and 7.6 to the one that reads in order, almost entirely in the three layouts with grids.
+\end{itemize}
+
+The trained model uses the two inputs for different purposes. If the panel views are hidden from the all-at-once model, its accuracy falls from 91.0\% to 48.4\%. In the $2 \times 2$ grid, it then predicts the number of objects correctly in 16.2\% of the puzzles instead of 85.5\%, but the type still in 78.3\% (before: 82.3\%) and the colour in 80.3\% (before: 83.0\%). If the objects are hidden instead, type and colour are lost (12.0\% and 2.1\%). The model therefore reads type and colour from the objects, and their number, position and size mostly from the panel views. This shows what the trained model relies on, not what a model could learn without this input.
+
 \textbf{A second reading helps.} The model that reads in order would solve 70.0\% of the puzzles if it answered after its first reading, and 80.5\% after the second.
 
 \textbf{What remains difficult.} The all-at-once model solves fewer than half of the puzzles with moving objects. Among the set operations, it solves 96.1\% of the puzzles with a union and 92.7\% of those with an intersection, but only 58.2\% of those with a symmetric difference.
 
-\textbf{Limits.} Each model was trained once. The object models are given an assumption that the ViT lacks, namely that a connected dark region is an object, and the program that finds the objects was adapted to these images: it separates the line drawings into single lines. As with the symmetries in the main text, the assumption helps because it holds for this data. It does not replace data: with 3,000 puzzles per layout, the all-at-once model reached 27.3\% (ViT: 14.0\%) in a run that was stopped after 100 of 150 epochs.
+\textbf{Limits.} Each model was trained once. Squares with panel views were not tested, and on I-RAVEN-Weave only the complete object models were trained to the end. The separate contributions of objects and panel views are therefore known for I-RAVEN only, and only in part. The object models are given an assumption that the ViT lacks, namely that a connected dark region is an object, and the program that finds the objects was adapted to these images: it separates the line drawings into single lines. As with the symmetries in the main text, the assumption helps because it holds for this data. It does not replace data: with 3,000 puzzles per layout, the all-at-once model reached 27.3\% (ViT: 14.0\%) in a run that was stopped after 100 of 150 epochs.
+
+\section{A program that creates its own rules}\label{sec:H.6}
+
+In the puzzle of Figure~\ref{fig:object_models}, every row contains the same three shapes: L, F and a triangle. The last row shows a triangle and L, so F is missing. However, this is not the only rule that agrees with the eight panels. If the five shapes are numbered from 0 to 4 (L is 0, the triangle 3 and F 4), the third shapes of the first two rows also satisfy $t_{r,3} = t_{r,2} + t_{r-1,1} - t_{r-1,2} + 1 \pmod 5$, where $t_{r,c}$ is the shape in row $r$ and column $c$, and the last row precedes the first. In the third row, this rule predicts shape 2, which occurs nowhere in the puzzle. In total, 2,693 rules of this kind agree with the panels. Almost half of them predict F, and the others are divided equally among the other four shapes. Which rule should a solver believe?
+
+The \emph{rule inventor} answers this question from experience. It creates the rules that agree with a puzzle, records over all training puzzles how often each of them is correct, and keeps the reliable ones: 1,982 of 266,749. It contains no neural network and, like most solvers of Section H.4, reads the symbolic attribute values.
+
+\textbf{What is given.} We specify only which form a rule may have. A rule states how an attribute of one panel follows from the same attribute in up to three other panels, and in which further panels of the matrix the same relation must hold. There are four forms:
+
+\begin{itemize}
+\item a cyclic sum or difference of the values, plus a constant; in puzzles with two components, the value may also come from the other component;
+\item for positions, a truth table: whether a cell is occupied depends on whether the same cell is occupied in the other panels;
+\item for positions, a map that moves the content of every cell to another cell;
+\item for moving objects, a sequence of three panels in which every object keeps its appearance and repeats the same movement and turn, together with a law for objects that meet. Objects of different sequences correspond if they have the same rank in one attribute, for example if both are the darkest.
+\end{itemize}
+
+Names such as Distribute Three, Progression or union do not occur in the program, nor does the information that rules act along rows, columns or diagonals. The truth tables, the maps, the laws and the panels that belong together are found in the puzzles.
+
+\textbf{How it learns.} In a first pass over the training puzzles, the program creates all rules of these forms that agree with the eight context panels. Every rule receives a \emph{trust}, which is its share of correct predictions. In six further passes, a rule gains trust when it determines an attribute correctly and loses trust when it does so incorrectly. Rules that rarely determine an attribute correctly, or too often incorrectly, are removed. The remaining rules form the \emph{library}. Learning from the 24,000 training puzzles takes about three minutes on 32 processor cores. On a new puzzle, the rules of the library that agree with the context predict the missing panel. The most trusted rules have the greatest influence, and rules that hold in the same panels support each other.
+
+The general scheme is not new. Learning classifier systems also evaluate rules by the accuracy of their predictions~\cite{wilson1995classifier}, and in inductive logic programming, removing learned programs can improve learning~\cite{cropper2020forgetting}.
+
+\textbf{The puzzle again.} For the shape, 87 of the 2,693 rules are in the library. They still contradict each other, but they are not trusted equally: the formula above has a trust of 0.87, and the most trusted rule, which predicts F, has 1.00. This is not the rule that we stated first, because the program has no concept of a row with three different shapes. It copies the shape of panel $(1,2)$, in row 1 and column 2. This works because F, like the other two shapes, also repeats along a diagonal that continues at the opposite edge: $(1,2)$, $(2,1)$, $(3,3)$.
+
+The candidates differ only in the first three attributes of the following table. For the others, it gives the most trusted rule. All six predictions are correct.
+
+\begin{center}\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}lYYYY@{}}
+\toprule
+Attribute & Rules that agree with the context & Different predictions & Of these rules, in the library & Rule for panel $(3,3)$ \\
+\midrule
+Positions & 179 & 14 & 2 & Union of $(3,1)$, $(3,2)$ \\
+Size & 2,451 & 6 & 109 & Same as $(3,1)$ \\
+Mirror image & 4,204 & 2 & 130 & Same as $(3,1)$ \\
+Type & 2,693 & 5 & 87 & Same as $(1,2)$ \\
+Colour & 1,002 & 10 & 39 & $(3,1) + (1,3) - (1,1)$ \\
+Angle & 2,287 & 8 & 105 & $(3,1) + (1,3) - (1,1)$ \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Results.} The program was trained on the same 3,000 puzzles per layout as the networks of Section H.4, and its version was chosen on the selection puzzles.
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Matched accuracy on the test split & Best network of Section H.4 & Rule inventor \\
+\midrule
+All puzzles & 74.8\% & \textbf{95.9\%} \\
+Single direction & 81.8\% & \textbf{94.0\%} \\
+Rows and columns & 88.3\% & \textbf{94.8\%} \\
+Joint & 92.6\% & \textbf{100.0\%} \\
+Whole matrix & 85.4\% & \textbf{93.7\%} \\
+Moving objects & 36.9\% & \textbf{98.5\%} \\
+Coupled & 63.5\% & \textbf{90.8\%} \\
+Set operations & 75.1\% & \textbf{99.5\%} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+A later version of the network, which is given the five directions in which a line can run, reaches 79.1\%. The program is weakest on half turns of the whole matrix (39.7\%) and on puzzles in which the mirror image controls the movement (75.4\%).
+
+\textbf{Rule types that are absent from training.} The program can also create rules while it solves a new puzzle. To test this, we removed one rule type from the training puzzles and evaluated the validation puzzles of this type.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}YYl@{}}
+\toprule
+Matched accuracy on the removed rule type & Network with separate attributes & Rule inventor \\
+\midrule
+Single direction & 70.3\% & \textbf{80.7\%} \\
+Rows and columns & 72.6\% & \textbf{84.0\%} \\
+Joint & 27.9\% & \textbf{100.0\%} \\
+Whole matrix & 35.3\% & \textbf{43.0\%} \\
+Moving objects & 17.9\% & \textbf{81.7\%} \\
+Coupled & 38.3\% & \textbf{66.4\%} \\
+Set operations & 52.0\% & \textbf{88.1\%} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Here the rule inventor had 800 training puzzles per layout and the network 3,000. These runs used earlier versions of the program, without the six additional passes. For moving objects, it reuses maps that it found in puzzles of other types. The removed rules were new to the program, but the forms that we had specified cover them.
+
+\textbf{I-RAVEN and images.} On I-RAVEN, the program additionally reads the number of objects. With 6,000 puzzles per layout, it solves 96.7\% of the validation puzzles, and 96.4\% if the attributes are read from the images by the recognizer. This is the level of the facet model (96.9 ± 0.4\% and 96.7 ± 0.4\%). Nearly all of its errors concern Arithmetic. On the one-object layout of I-RAVEN-Weave, we also dispensed with the attribute labels. A network that only learns to reproduce the panels encodes the images, and the program first determines which attributes exist. It finds five, which correspond to type, size, colour, angle and mirror image, and solves 92.2\% of the validation puzzles.
+
+\textbf{Limits.} The program invents rules, but not the forms that a rule may take. We specified these with knowledge of the dataset, and added the form for moving objects after a first version could only guess these puzzles (12.5\%). The forms are therefore an inductive bias, like the symmetries in the main text, and a rule outside of them cannot be found. Some design decisions were based on validation puzzles, so these scores may be slightly optimistic. The test split was scored twice, for an earlier version (94.6\%) and for the final one. Every result comes from a single run.
