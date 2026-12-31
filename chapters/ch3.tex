@@ -41,7 +41,7 @@ The conditions are sufficient but not necessary. A template that names two rows 
 
 Theorem 3.1 generalises the permutation equivariance of GNNs from the nodes of a graph to every type of entity that can be a constant: rows, components, attributes, columns, or the attribute values themselves.
 
-\textbf{Verification without training.} We verified every built-in symmetry of this thesis numerically, by comparing the outputs of randomly initialised models on a puzzle and on its transformed version. Where the theorem applies, the largest difference lies between $0$ and $10^{-15}$, which is floating-point error. Where a rule names a constant that is moved, the outputs differ by 0.37 to 1.0.
+\textbf{Verification without training.} We verified every built-in symmetry of this thesis numerically, by comparing the outputs of randomly initialised models on a puzzle and on its transformed version. Where the theorem applies, the largest difference lies between $0$ and $10^{-15}$, which is floating-point error. Where a rule names a constant that is moved, or a label identifies it, the outputs differ by 0.37 to 1.0.
 
 \section{Three design choices}\label{sec:3.3}
 
@@ -122,7 +122,7 @@ The same transformation can belong to different cases for different rules. Shift
 \caption[{Three relations between a symmetry and the data, with the answer marked}]{Three relations between a symmetry and the data, with the answer marked. Exchanging rows 1 and 2 yields another generated puzzle with the same answer. Exchanging columns 1 and 2 of a Progression yields rows that are never generated. If 10 is added to all values of a sum, the question 14, 15 is generated with the answer 29, but a shift-equivariant model has to answer 19.}\label{fig:three_cases}
 \end{figure}
 
-We verified this classification empirically by applying each transformation to the generated puzzles and measuring how often a row still follows a rule of the same type. The table lists these percentages in the order \textbf{Constant / Progression / Arithmetic / Distribute}.
+We verified this classification empirically by applying each transformation to the generated puzzles and measuring how often the rows still follow a rule of the same type, in the form in which the generator produces it. For Distribute Three, this includes the cyclic order of the values (Section~\ref{sec:2.1}), which explains the zeros for rows of ten. The table lists these percentages in the order \textbf{Constant / Progression / Arithmetic / Distribute}.
 
 \begin{center}\footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabularx}{\linewidth}{@{}YYYY@{}}
@@ -190,7 +190,9 @@ Mirror (1,250) & 40,400 / 40,400 & 490 / 490 & 0 / 51,450 \\
 
 \emph{Proof.} Applying equivariance to the shift by $-a$ gives $f(0, b - a) = f(a, b) - a$, so $f(a, b) = a + f(0, b - a)$. With $d = b - a$ and $g(d) = f(0, d) - d$, this equals $b + g(b - a)$. $\blacksquare$
 
-Such a model depends only on the step $b - a$. There is one orbit per step and one unknown value $g$ per orbit, which leaves the question of how many examples are needed to observe the orbits.
+Such a model depends only on the step $b - a$. There is one orbit per step and one unknown value $g$ per orbit.
+
+\textbf{Orbits and the VC dimension.} The number of orbits measures the capacity of this class of predictors. For two possible outputs, the usual measure is the VC dimension, the size of the largest set of inputs on which the class can realise every labelling. The Natarajan dimension generalises it to more than two outputs~\cite[Chapters 6 and 29]{shalev2014understanding}. For the class of all shift-equivariant predictors $f(a, b)$, this dimension equals the number of orbits. Since $g$ is arbitrary, the answers on one pair from every orbit can be chosen independently, whereas two pairs from the same orbit share one value of $g$. On the table of the midpoint, the symmetry reduces the dimension from 1,250 to 50. A network that realises only some of these predictors can have a smaller dimension, but not a larger one. How many examples are needed to observe the orbits can be computed exactly for our finite tables, without general bounds.
 
 \textbf{Proposition 3 (Expected coverage).} Suppose that the rule preserves the symmetry, so that one training row determines the predictions on its entire orbit. If $n$ training rows are drawn independently and orbit $o$ has probability $P(o)$, the expected fraction of new rows whose orbit was observed in training is
 

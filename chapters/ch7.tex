@@ -26,7 +26,7 @@ Preserved by a shift of all values & \textbf{No} & \textbf{Yes} \\
 
 Both rules are linear and symmetric in $a$ and $b$, and their tables have almost the same size, so a model that learned them case by case would find them equally hard. They differ in their behaviour under shifts. Adding 10 to every value turns the midpoint row $3, 7, 5$ into $13, 17, 15$, which is again a valid midpoint row. The sum row $3, 7, 10$ becomes $13, 17, 20$, which is not a valid sum.
 
-It would be incorrect, however, to say that addition has no symmetry. A sum remains valid if one operand and the result are shifted by the same amount. This symmetry group is as large as that of the midpoint, but it is a \emph{different} group. The question of this chapter is therefore not whether a rule has a symmetry, but whether it has the one that is built into the model.
+It would be incorrect, however, to say that addition has no symmetry. A sum remains valid if one operand and the result are shifted by the same amount. For both rules, the operands can be shifted independently of each other if the result is shifted accordingly, so the two groups are equally large. But they are \emph{different} groups, and only that of the midpoint contains the shift of all values by the same amount. The question of this chapter is therefore not whether a rule has a symmetry, but whether it has the one that is built into the model.
 
 \textbf{Datasets.} We generated four variants of I-RAVEN-X with rows of three and values from 0 to 50. Constant, Progression and Distribute Three are unchanged. The fourth rule, normally Arithmetic, is replaced by sum, by midpoint, or by one of two control rules:
 
@@ -263,7 +263,7 @@ All predictions were confirmed except one: without addition facts, Arithmetic wi
 
 \section{From short rows to long ones}\label{sec:7.10}
 
-So far, only the values have grown. A second question is whether a model can solve puzzles that are \emph{longer} than those it was trained on. The facet model cannot. On row lengths that did not occur in training, its variants reach only 48–66\% (Appendix~\ref{sec:E.1}). A likely cause is that they average over the panels of a row, and such an average behaves differently when the row is longer.
+So far, only the values have grown. A second question is whether a model can solve puzzles that are \emph{longer} than those it was trained on. The facet model cannot. On row lengths that did not occur in training, its variants reach only 48–68\% (Appendix~\ref{sec:E.1}). A likely cause is that they average over the panels of a row or update a state step by step without being trained on more steps, and both behave differently when the row is longer.
 
 A template offers an alternative, \emph{recursion}. A recursive rule computes the state of a panel from the state of its predecessor:
 
@@ -282,12 +282,12 @@ Trained on rows of three, values \texttt{0–50}; matched, 3 seeds & Rows of 3 &
 \midrule
 Recursion, rules written in & 100 & \textbf{100} & \textbf{100} & \textbf{100} \\
 Recursion, checks learned & 98.5 ± 2.3 & \textbf{92.4 ± 2.9} & \textbf{88.1 ± 1.7} & \textbf{91.5 ± 10.9} \\
-Facet model with unnamed values and addition facts, with averages & 100.0 & 55.4 ± 9.2 & 59.0 ± 8.1 & – \\
+Facet model with unnamed values and addition facts, pooling over panels and values & 100.0 & 55.4 ± 9.2 & 59.0 ± 8.1 & – \\
 \bottomrule
 \end{tabularx}
 \end{center}
 
-With the rules written in, the model solves every puzzle at every length and range. This shows that the recursion is exact, but not that anything about the rules was learned. The second model is the actual test. From rows of three, it learns checks that still solve 88\% of the puzzles with rows of twenty, and it transfers to longer rows and larger values at the same time. The model with averages fits the training length perfectly and loses about 40 points on every other length.
+With the rules written in, the model solves every puzzle at every length and range. This shows that the recursion is exact, but not that anything about the rules was learned. The second model is the actual test. From rows of three, it learns checks that still solve 88\% of the puzzles with rows of twenty, and it transfers to longer rows and larger values at the same time. The third model is the facet model of Section~\ref{sec:7.9} without column roles. It does not average over the panels of a row but still takes their maximum, and it averages over the values. It fits the training length perfectly and loses more than 40 points on the longer rows.
 
 The result has three limits. In two of the three seeds, the accuracy on one rule decreases gradually with the length of the row; Arithmetic, for example, falls from 99.6\% to 53.7\% in one of them. The large spread in the last column is caused by a single seed (79.0\%). And the learned model is a revision of an earlier version that we had inspected on long rows, so the long rows influenced its design, although not its weights. Combining the recursion with the facet model for several objects is future work (Section~\ref{sec:8.7}). Appendix~\ref{sec:E.2} describes the templates.
 

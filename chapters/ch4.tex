@@ -12,14 +12,14 @@ Most neural solvers for these puzzles are discriminative: they receive the eight
 \caption[{From the context to the answer, for the puzzle of Figure~\ref{fig:iraven_puzzle}}]{From the context to the answer, for the puzzle of Figure~\ref{fig:iraven_puzzle}. The recognizer, or the labels of the dataset, provide the objects of every panel. The facet model predicts the representation of the missing panel, for which the figure shows the correct values: thermometer codes for type, size, colour and number, and one bit per position. The candidates are used only to select the nearest one.}\label{fig:pipeline}
 \end{figure}
 
-\textbf{Panel representation.} Each component of a panel is encoded as a vector with one block per attribute. Values are represented by a \emph{thermometer code}, in which the value $v$ sets the first $v$ bits to 1 and the remaining bits to 0, so that nearby values have similar codes. If a component contains several objects, the codes of their types, sizes and colours are averaged. The number of objects has a thermometer code of its own, and 22 additional bits indicate the occupied positions, one for each position that occurs in the seven layouts of I-RAVEN. This yields 62 dimensions per component. In I-RAVEN-X every panel contains a single object, so only the three attribute codes remain, with one bit per possible value.
+\textbf{Panel representation.} Each component of a panel is encoded as a vector with one block per attribute. Values are represented by a \emph{thermometer code}, in which the value $v$ sets the first $v$ bits to 1 and the remaining bits to 0, so that nearby values have similar codes. If a component contains several objects, the codes of their types, sizes and colours are averaged. The number of objects has a thermometer code of its own, and 22 additional bits indicate the occupied positions, one for each position that occurs in the seven layouts of I-RAVEN. This yields 62 dimensions per component. In I-RAVEN-X every panel contains a single object, so the number and the position are always the same and only the three attribute codes carry information. Their length equals the largest value.
 
 \textbf{Training objective.} The model predicts one component of the missing panel at a time and minimises the mean squared error to the true representation.
 
 \textbf{Evaluation metrics.} We report two accuracies throughout, in the format \texttt{matched (exact)}, for example \texttt{97.0 (67.6)}.
 
 \begin{itemize}
-\item \textbf{Matched accuracy} corresponds to the standard metric of the benchmark. A prediction is correct if the correct candidate is its unique nearest neighbour among the eight candidates; ties count as errors, and chance level is 12.5\%. On I-RAVEN, even the true representation reaches only 99.1\%, because averaging over the objects of a grid makes some candidates indistinguishable.
+\item \textbf{Matched accuracy} corresponds to the standard metric of the benchmark. A prediction is correct if the correct candidate is its unique nearest neighbour among the eight candidates; ties count as errors, and chance level is 12.5\%. On I-RAVEN, the true representation itself reaches 99.9\%: in 8 of the 7,000 unseen puzzles, averaging over the objects of a grid makes two candidates indistinguishable.
 \item \textbf{Exact accuracy} is stricter and independent of the candidates. The prediction is decoded to discrete values and is correct only if every attribute, the number of objects and all positions agree with the correct answer.
 \end{itemize}
 
@@ -98,10 +98,10 @@ v_{p,k,a} &= \tanh\Big( A \operatorname*{mean}_{o \in O(p,k)} x_{o,a} + \operato
 r_{\rho,k,a} &= \tanh\big( W_1 v_{p_1,k,a} + W_2 v_{p_2,k,a} + W_3 v_{p_3,k,a} \big) && \text{(3)}\\
 g_{k,a} &= R\, \tfrac{1}{2} \big( r_{\rho_1,k,a} + r_{\rho_2,k,a} \big) && \text{(4)}\\
 q_{k,a} &= \tanh\big( B_1 v_{p_6,k,a} + B_2 v_{p_7,k,a} + B_0\, g_{k,a} \big) && \text{(5)}\\
-\hat{y}_{a} &= Q\, q_{k^{*},a} + \beta && \text{(5)}
+\hat{y}_{a} &= \operatorname{sigmoid}\big( Q\, q_{k^{*},a} + \beta \big) && \text{(5)}
 \end{align*}
 
-Here $\operatorname{norm}$ denotes $L_2$ normalisation. The number of objects is treated as a fourth attribute at the level of the panel, and the occupied positions pass through steps 2 to 5 with separate matrices. Appendix~\ref{app:C} prints the complete template, and Appendix~\ref{sec:G.2} lists the remaining details.
+Here $\operatorname{norm}$ standardises a vector: it subtracts the mean of its entries and divides by their standard deviation, as layer normalisation does, but without learned parameters. The number of objects is treated as a fourth attribute at the level of the panel, and the occupied positions pass through steps 2 to 5 with separate matrices. Appendix~\ref{app:C} prints the complete template, and Appendix~\ref{sec:G.2} lists the remaining details.
 
 \begin{figure}[tbp]
 \centering
@@ -113,21 +113,21 @@ With layer widths of 32, 64 and 128, the model has 266,528 parameters. It is tra
 
 \textbf{Built-in symmetries.} Objects, complete rows, components and attributes occur in the weighted rules only as variables, so Theorem 3.1 guarantees equivariance to their permutations. We verified this on random weights:
 
-\begin{center}\small
-\begin{tabular}{@{}ll@{}}
+\begin{center}\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}YY@{}}
 \toprule
 Permuted entities & Largest difference on random weights \\
 \midrule
 Any objects within a panel & 8·10⁻¹⁶ \\
 The two complete rows & 3·10⁻¹⁶ \\
-The two components & 0 \\
+The two components (type, size, colour and number) & 0 \\
 Type, size and colour & 0 \\
 The candidates (not part of the input) & 0 \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{center}
 
-The columns are named and cannot be exchanged (the outputs differ by 0.5 to 1.0), as Progression requires. The positions within a grid have no built-in symmetry either, because they are encoded as a vector of 22 bits. In summary, the model assumes that a panel is an unordered set of objects, that all attributes obey the same types of rules, that a rule holds in every row, and that objects at the same position correspond to each other across the panels of a row.
+The columns are named and cannot be exchanged (the outputs differ by 0.5 to 1.0), as Progression requires. The positions have no built-in symmetry either, neither within a grid nor between the two components, because they are encoded as a vector of 22 bits. In summary, the model assumes that a panel is an unordered set of objects, that all attributes obey the same types of rules, that a rule holds in every row, and that objects at the same position correspond to each other across the panels of a row.
 
 \section{Variants of the model}\label{sec:4.5}
 
